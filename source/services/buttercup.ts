@@ -17,7 +17,7 @@ import {
     createEntryFromFacade
 } from "buttercup";
 import { initAppEnv } from "./appEnv";
-import { initialiseFormatC } from "./formatC";
+import { initialiseFormatC, removeFormatCPin } from "./formatC";
 import { setBusyState } from "./busyState";
 import { getAsyncStorage, getSecureStorage } from "./storage";
 import { updateSearchCaches } from "./search";
@@ -431,6 +431,7 @@ export async function processEasyAccessOTPsForSource(
 
 export async function removeVaultSource(sourceID: VaultSourceID) {
     await getVaultManager().removeSource(sourceID);
+    await removeFormatCPin(sourceID);
 }
 
 export async function renameVaultSource(sourceID: VaultSourceID, name: string) {
