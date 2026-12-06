@@ -11,7 +11,8 @@ import {
     EncryptedBinaryComponents,
     EncryptionAlgorithm,
     IocaneAdapter,
-    createAdapter
+    createAdapter,
+    v3
 } from "iocane/web";
 import uuid from "react-native-uuid";
 import hexToArrayBuffer from "hex-to-array-buffer";
@@ -197,6 +198,7 @@ export function initAppEnv() {
         "crypto/v1/decryptText": decryptData,
         "crypto/v1/encryptText": encryptData,
         "crypto/v1/setDerivationRounds": NOOP,
+        "crypto/v3/api": v3,
         "encoding/v1/base64ToBytes": (input: string) => decodeBase64(input, true),
         "encoding/v1/base64ToText": decodeBase64,
         "encoding/v1/bytesToBase64": encodeBytesToBase64,

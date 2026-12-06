@@ -1,6 +1,14 @@
 import { NativeModules } from "react-native";
 
 export interface CryptoBridgeInterface {
+    argon2id(
+        passwordB64: string,
+        saltB64: string,
+        memoryKiB: number,
+        passes: number,
+        lanes: number,
+        length: number
+    ): Promise<string>;
     decryptText(
         encryptedText: string,
         key: string,

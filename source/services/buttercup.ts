@@ -17,6 +17,7 @@ import {
     createEntryFromFacade
 } from "buttercup";
 import { initAppEnv } from "./appEnv";
+import { initialiseFormatC } from "./formatC";
 import { setBusyState } from "./busyState";
 import { getAsyncStorage, getSecureStorage } from "./storage";
 import { updateSearchCaches } from "./search";
@@ -335,6 +336,7 @@ export function getVaultSource(sourceID: VaultSourceID): VaultSource {
 
 export async function initialise() {
     initAppEnv();
+    await initialiseFormatC();
     await attachVaultManagerWatchers();
     await getVaultManager().rehydrate();
     registerGoogleAuthWatchers();
