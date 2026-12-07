@@ -2,6 +2,8 @@
  * @format
  */
 
+// Must come first: crypto.getRandomValues for iocane/3 (Hermes has no Web Crypto)
+import "react-native-get-random-values";
 import "./shim";
 
 import { AppRegistry } from "react-native";

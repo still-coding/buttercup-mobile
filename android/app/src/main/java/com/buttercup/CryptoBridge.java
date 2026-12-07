@@ -7,7 +7,11 @@ import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 
+import android.util.Base64;
+
 import java.lang.String;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -23,6 +27,9 @@ public class CryptoBridge extends ReactContextBaseJavaModule {
         }
         return output;
     }
+
+    // One background thread: Argon2id is memory-hard, never run two at once
+    private static final ExecutorService ARGON2_EXECUTOR = Executors.newSingleThreadExecutor();
 
     public CryptoBridge(ReactApplicationContext reactContext) {
         super(reactContext);
@@ -78,6 +85,22 @@ public class CryptoBridge extends ReactContextBaseJavaModule {
     public void generateSaltWithLength(int length, Promise promise) {
         String salt = BCCrypto.generateSalt(length);
         promise.resolve(salt);
+    }
+
+    @ReactMethod
+    public void argon2id(String passwordB64, String saltB64, int memoryKiB, int passes, int lanes, int length, Promise promise) {
+        ARGON2_EXECUTOR.execute(() -> {
+            try {
+                byte[] password = Base64.decode(passwordB64, Base64.NO_WRAP);
+                byte[] salt = Base64.decode(saltB64, Base64.NO_WRAP);
+                byte[] output = BCArgon2.argon2id(password, salt, memoryKiB, passes, lanes, length);
+                promise.resolve(Base64.encodeToString(output, Base64.NO_WRAP));
+            } catch (OutOfMemoryError err) {
+                promise.reject("ARGON2_OUT_OF_MEMORY", "Not enough memory for these key derivation settings");
+            } catch (Exception err) {
+                promise.reject("ARGON2_FAILED", "Failed deriving key: " + err.getMessage(), err);
+            }
+        });
     }
 
     @Override
