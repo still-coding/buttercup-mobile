@@ -80,8 +80,8 @@ android {
         applicationIdSuffix ".pq"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 142
-        versionName "2.7.0-pq"
+        versionCode 143
+        versionName "2.8.0-pq"
     }
     signingConfigs {
         debug {
