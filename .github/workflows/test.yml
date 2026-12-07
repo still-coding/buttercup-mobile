@@ -33,6 +33,10 @@ jobs:
                   if [ -n "$KEYSTORE_B64" ]; then
                       echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
                       export BCUP_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+                  elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+                      # A debug-signed release could never be updated by a release-signed one
+                      echo "::error::No release key: refusing to build a tagged release"
+                      exit 1
                   else
                       echo "::warning::No release key: APK is signed with the public debug key (testing only)"
                   fi
