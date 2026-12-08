@@ -1,7 +1,6 @@
 import {
     DatasourceConfiguration,
     DatasourceConfigurationDropbox,
-    DatasourceConfigurationGoogleDrive,
     DatasourceConfigurationWebDAV,
     EntryID,
     EntryType,
@@ -20,18 +19,12 @@ export interface DatasourceConfigurationMobileLocalFile extends DatasourceConfig
 
 export type DatasourceConfig =
     | DatasourceConfigurationDropbox
-    | DatasourceConfigurationGoogleDrive
     | DatasourceConfigurationWebDAV
     | DatasourceConfigurationMobileLocalFile
     | {
           type: string;
           [key: string]: any;
       };
-
-export interface GoogleOAuthToken {
-    accessToken: string;
-    refreshToken: string;
-}
 
 export interface IntermediateEntry {
     id: EntryID;

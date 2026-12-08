@@ -4,7 +4,6 @@ import { Icon, Layout, List, ListItem } from "@ui-kitten/components";
 import { EntryType, GroupID } from "buttercup";
 import { SiteIcon } from "../../media/SiteIcon";
 import { EmptyState } from "../../EmptyState";
-import { getEntryDomain } from "../../../library/entry";
 import { VaultContentsItem } from "../../../types";
 
 interface RenderInfo {
@@ -73,11 +72,7 @@ function renderItem(info: RenderInfo, navigation: any, groupID?: GroupID) {
                 item.icon ? (
                     <Icon name={item.icon} />
                 ) : (
-                    <SiteIcon
-                        domain={getEntryDomain(item.sourceItem.entryProperties ?? {})}
-                        size={28}
-                        type={item.sourceItem.entryType || EntryType.Login}
-                    />
+                    <SiteIcon size={28} type={item.sourceItem.entryType || EntryType.Login} />
                 )
             }
             onPress={() => {

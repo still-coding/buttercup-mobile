@@ -47,7 +47,6 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
             android:windowSoftInputMode="adjustResize"
         />
-        <activity android:name="com.facebook.react.devsupport.DevSettingsActivity" />
         <service
             android:name=".autofill.BCAutoFillService"
             android:label="Buttercup Autofill Service"

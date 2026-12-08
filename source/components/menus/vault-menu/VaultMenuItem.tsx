@@ -6,6 +6,8 @@ import { useVaultStatistics } from "../../../hooks/buttercup";
 import { VAULT_TYPES } from "../../../library/buttercup";
 import { VaultDetails } from "../../../types";
 
+import ICON_UNKNOWN_VAULT from "../../../../resources/images/localfile-512.png";
+
 import FingerprintIcon from "../../../../resources/images/icons/fingerprint.svg";
 import PasswordIcon from "../../../../resources/images/icons/password.svg";
 import WifiOffIcon from "../../../../resources/images/icons/wifi-off.svg";
@@ -131,7 +133,12 @@ const themedStyles = StyleService.create({
 export function VaultMenuItem(props: VaultMenuItemProps) {
     const { onActivate, vault } = props;
     const { authMethod, numEntries, numGroups, offlineAvailable } = useVaultStatistics(vault.id);
-    const { title: vaultTypeName, icon: vaultTypeIcon } = VAULT_TYPES[vault.type];
+    // Vaults of removed/unknown types (eg. Google Drive) must still be
+    // displayed so that they can be removed by the user
+    const { title: vaultTypeName, icon: vaultTypeIcon } = VAULT_TYPES[vault.type] ?? {
+        title: "Unsupported",
+        icon: ICON_UNKNOWN_VAULT
+    };
     const styles = useStyleSheet(themedStyles);
     const unlockedColour = (styles.statusIconUnlocked as any).color;
     const lockedColour = (styles.statusIconLocked as any).color;

@@ -5,7 +5,6 @@ import {
     EntryPropertyType,
     EntryPropertyValueType,
     GroupID,
-    fieldsToProperties,
     VaultSourceID
 } from "buttercup";
 import {
@@ -32,7 +31,7 @@ import { VaultContext } from "../../contexts/vault";
 import { VAULT } from "../../state/vault";
 import { setBusyState } from "../../services/busyState";
 import { deleteEntry } from "../../services/buttercup";
-import { getEntryDomain, humanReadableEntryType } from "../../library/entry";
+import { humanReadableEntryType } from "../../library/entry";
 import { notifyError, notifySuccess } from "../../library/notifications";
 
 const MENU_ITEMS = [
@@ -181,14 +180,6 @@ export function EntryDetailsScreen({ navigation, route }) {
             ];
         }, []);
     }, [entryFacade]);
-    const keyValueProperties = useMemo(
-        () => fieldsToProperties(entryFacade?.fields ?? []),
-        [entryFacade]
-    );
-    const entryDomain = useMemo(
-        () => getEntryDomain(keyValueProperties) || null,
-        [keyValueProperties]
-    );
     const handleEntryDeletion = useCallback(async () => {
         setBusyState("Deleting Entry");
         setShowDeletePrompt(false);
@@ -258,7 +249,7 @@ export function EntryDetailsScreen({ navigation, route }) {
                             </Text>
                         </View>
                         <View>
-                            <SiteIcon domain={entryDomain} size={48} type={entryFacade?.type} />
+                            <SiteIcon size={48} type={entryFacade?.type} />
                         </View>
                     </View>
                     <Layout style={styles.fieldsLayout}>

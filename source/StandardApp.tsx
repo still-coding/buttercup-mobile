@@ -6,7 +6,6 @@ import { EvaIconsPack } from "@ui-kitten/eva-icons";
 import "./polyfill/textEncoding";
 import { initialise as initialiseButtercup } from "./services/buttercup";
 import { initialise as initialiseLinking } from "./services/linking";
-import { initialise as initialiseIconCache } from "./services/iconCache";
 import { initialise as initialiseConfig } from "./services/config";
 import { initialise as initialiseActivity } from "./services/activity";
 import { initialise as initialiseAutoLock } from "./services/autoLock";
@@ -27,7 +26,6 @@ async function initialise() {
     await initialiseLinking();
     await initialiseConfig();
     await initialiseOTPs();
-    initialiseIconCache();
     initialiseActivity();
     initialiseAutoLock();
 }

@@ -29,10 +29,10 @@ import {
     setSourcePassword as setSourceAutofillPassword,
     storeAutofillCredentials
 } from "./intermediateCredentials";
-import { registerAuthWatchers as registerGoogleAuthWatchers, writeNewEmptyVault } from "./google";
 import { notifyError } from "../library/notifications";
 import "../library/datasource/MobileLocalFileDatasource";
 import { LocalFileSystemInterface } from "../library/datasource/LocalFileInterface";
+import { ERR_GOOGLE_DRIVE_UNSUPPORTED } from "../symbols";
 import { DatasourceConfig, OTP, VaultChooserItem, VaultDetails } from "../types";
 
 const __watchedVaultSources: Array<VaultSourceID> = [];
@@ -52,43 +52,6 @@ async function addDropboxVault(
         {
             ...config,
             path: filePath
-        },
-        password
-    );
-    const sourceCredentialsRaw = await sourceCredentials.toSecureString();
-    const vaultMgr = getVaultManager();
-    const source = new VaultSource(
-        filenameToVaultName(filename),
-        config.type,
-        sourceCredentialsRaw
-    );
-    await vaultMgr.addSource(source);
-    setBusyState("Unlocking Vault");
-    await source.unlock(Credentials.fromPassword(password), {
-        initialiseRemote: isNew
-    });
-    return source.id;
-}
-
-async function addGoogleDriveVault(
-    config: DatasourceConfig,
-    vaultPath: VaultChooserItem,
-    password: string
-): Promise<VaultSourceID> {
-    const isNew = !vaultPath?.identifier;
-    const { name: filename } = vaultPath;
-    const fileID = isNew
-        ? await writeNewEmptyVault(
-              config.token,
-              (vaultPath.parent?.identifier as string) ?? null,
-              filename,
-              password
-          )
-        : vaultPath.identifier;
-    const sourceCredentials = Credentials.fromDatasource(
-        {
-            ...config,
-            fileID
         },
         password
     );
@@ -153,7 +116,7 @@ export async function addVault(
     if (type === "dropbox") {
         sourceID = await addDropboxVault(config, vaultPath, password);
     } else if (type === "googledrive") {
-        sourceID = await addGoogleDriveVault(config, vaultPath, password);
+        throw new Error(ERR_GOOGLE_DRIVE_UNSUPPORTED);
     } else if (type === "webdav") {
         sourceID = await addWebDAVVault(config, vaultPath, password);
     } else if (type === "mobilelocalfile") {
@@ -339,7 +302,6 @@ export async function initialise() {
     await initialiseFormatC();
     await attachVaultManagerWatchers();
     await getVaultManager().rehydrate();
-    registerGoogleAuthWatchers();
 }
 
 export async function reset() {
@@ -484,6 +446,9 @@ export async function unlockSourceByID(
 ): Promise<void> {
     const vaultMgr = getVaultManager();
     const source = vaultMgr.getSourceForID(sourceID);
+    if (source.type === "googledrive") {
+        throw new Error(ERR_GOOGLE_DRIVE_UNSUPPORTED);
+    }
     if (source.status !== VaultSourceStatus.Locked) {
         throw new Error(`Cannot unlock vault: Vault in invalid state: ${source.status}`);
     }
