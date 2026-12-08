@@ -8,11 +8,13 @@ export interface AutofillBridgeInterface {
     openAutoFillSystemSettings: () => Promise<void>;
     cancelAutoFill: () => Promise<void>;
     completeAutoFill: (username: string, password: string, entryPath: string) => Promise<void>;
-    getEntriesForSourceID: (sourceID: VaultSourceID) => Promise<StoredAutofillEntries>;
+    getAutoFillEnabledSources: () => Promise<Array<VaultSourceID>>;
+    /** Per vault: { sealed: base64 iocane/3 container } (earlier versions: plain entries) */
+    getEntriesForSourceID: (sourceID: VaultSourceID) => Promise<Record<string, any>>;
     removeEntriesForSourceID: (sourceID: VaultSourceID) => Promise<void>;
     updateEntriesForSourceID: (
         sourceID: VaultSourceID,
-        entries: Record<EntryID, IntermediateEntry>
+        entries: { sealed: string }
     ) => Promise<void>;
 }
 

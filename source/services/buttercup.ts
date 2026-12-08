@@ -26,6 +26,7 @@ import { removeMissingSources, removeSourceOTPs, setSourceOTPs } from "./otpAll"
 import { getVaultConfig, clearConfig } from "./config";
 import { updateSourceItemsCount } from "./statistics";
 import {
+    removeLegacyAutofillStores,
     setSourcePassword as setSourceAutofillPassword,
     storeAutofillCredentials
 } from "./intermediateCredentials";
@@ -302,6 +303,9 @@ export async function initialise() {
     await initialiseFormatC();
     await attachVaultManagerWatchers();
     await getVaultManager().rehydrate();
+    await removeLegacyAutofillStores().catch(err => {
+        console.error("Failed removing legacy autofill stores", err);
+    });
 }
 
 export async function reset() {

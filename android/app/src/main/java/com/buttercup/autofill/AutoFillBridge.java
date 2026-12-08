@@ -195,8 +195,9 @@ public class AutoFillBridge extends ReactContextBaseJavaModule {
             autoFillEntries.putMap(sourceID, _entries);
 
             autoFillHelper.setAutoFillEntries(autoFillEntries);
-
-            autoFillHelper.updateDomainMap(autoFillEntries);
+            // No more domain index: it listed every site with a saved login,
+            // readable without the user (audit 2026-12-08, finding 2)
+            autoFillHelper.clearDomainMap();
             promise.resolve(true);
         } catch (Exception ex) {
             promise.reject(ex);
@@ -233,6 +234,7 @@ public class AutoFillBridge extends ReactContextBaseJavaModule {
             }
 
             autoFillHelper.setAutoFillEntries(updatedEntries);
+            autoFillHelper.clearDomainMap();
             promise.resolve(true);
         } catch (Exception ex) {
             promise.reject(ex);

@@ -21,10 +21,7 @@ import android.view.autofill.AutofillId;
 import android.view.autofill.AutofillValue;
 import android.widget.RemoteViews;
 
-import com.facebook.react.bridge.ReactApplicationContext;
-import com.facebook.react.bridge.WritableMap;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.buttercup.MainActivity;
@@ -42,10 +39,6 @@ public class BCAutoFillService extends AutofillService {
                               @NonNull CancellationSignal cancellationSignal, @NonNull FillCallback callback) {
         Log.d(TAG, "onFillRequest");
 
-        // Needed to pull our autofill entries from RNSecureStorage
-        ReactApplicationContext reactContext = new ReactApplicationContext(getApplicationContext());
-        AutoFillHelpers autoFillHelper = new AutoFillHelpers(reactContext);
-
         // Get the structure from the request
         List<FillContext> context = request.getFillContexts();
         AssistStructure structure = context.get(context.size() - 1).getStructure();
@@ -57,26 +50,13 @@ public class BCAutoFillService extends AutofillService {
         FillResponse.Builder fillResponseBuilder = new FillResponse.Builder();
 
         try {
-            for (String domain: parseResult.webDomain) {
-                // Search Buttercup Entries that match this domain name
-                ArrayList<AutoFillEntry> matchedEntries = autoFillHelper.getAutoFillEntriesForDomain(domain);
-                for (AutoFillEntry entry: matchedEntries) {
-                    // Build the presentation of the datasets
-                    RemoteViews remoteView = new RemoteViews(getPackageName(), R.layout.autofill_list_item);
-                    remoteView.setTextViewText(R.id.autofill_username, getString(R.string.autofill_use_title, entry.getUsername()));
-                    remoteView.setTextViewText(R.id.autofill_domain, entry.getEntryPath());
-                    Dataset.Builder builder = new Dataset.Builder(remoteView);
-
-                    // Assign the username/password to any found view IDs
-                    parseResult.email.forEach(id -> builder.setValue(id, AutofillValue.forText(entry.getUsername())));
-                    parseResult.username.forEach(id -> builder.setValue(id, AutofillValue.forText(entry.getUsername())));
-                    parseResult.password.forEach(id -> builder.setValue(id, AutofillValue.forText(entry.getPassword())));
-
-                    Dataset dataSet = builder.build();
-                    fillResponseBuilder.addDataset(dataSet);
-                }
+            // Audit 2026-12-08, finding 2: no logins are offered before the
+            // user unlocks. The only suggestion opens Buttercup, which asks
+            // for the vault password (or fingerprint) and then fills.
+            if (parseResult.email.isEmpty() && parseResult.username.isEmpty() && parseResult.password.isEmpty()) {
+                callback.onSuccess(null);
+                return;
             }
-
 
             // Add the Login With Buttercup option
             RemoteViews remoteView = new RemoteViews(getPackageName(), R.layout.autofill_list_item);
