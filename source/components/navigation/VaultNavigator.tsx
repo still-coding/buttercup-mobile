@@ -53,6 +53,7 @@ function BottomTabBar({ navigation, state }) {
 function TabNavigator() {
     return (
         <Navigator
+            id="VaultTabs"
             tabBar={props => <BottomTabBar {...props} />}
             screenOptions={{
                 headerShown: false

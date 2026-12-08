@@ -28,6 +28,7 @@ function BottomTabBar({ navigation, state }) {
 function TabNavigator() {
     return (
         <Navigator
+            id="HomeTabs"
             screenOptions={{ headerShown: false }}
             tabBar={props => <BottomTabBar {...props} />}
         >
