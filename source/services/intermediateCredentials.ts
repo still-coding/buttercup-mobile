@@ -4,6 +4,7 @@ import {
     VaultSource,
     VaultSourceID,
     getEntryURLs,
+    getFormatCPasswordKey,
     VaultSourceStatus
 } from "buttercup";
 import { v3 } from "iocane/web";
@@ -30,22 +31,38 @@ const SEALED_KEY = "sealed";
 
 // Audit 2026-12-08, finding 2: autofill entries are kept as one iocane/3
 // container per vault, sealed with an Argon2id key derived from the vault's
-// master password. Opening them needs the password (or, later, the
-// fingerprint-protected password), never only the device. The key is held
-// in memory for the app session, so saving runs no Argon2.
-let __sourcePasswords: Record<VaultSourceID, string> = {};
-const __sourceKeys: Record<VaultSourceID, any> = {};
+// master password. Opening them needs the password, never only the device.
+//
+// Re-check R1/R6: a format C vault's entries are sealed with the vault's own
+// password key, borrowed from core (same salt and parameters as the vault, no
+// extra Argon2 run, never cheaper to guess than the vault). Other vaults get
+// a key of their own with the mobile profile. Both are dropped on lock.
+// PasswordKey objects are frozen, so the password is kept beside the key.
+const __sourcePasswords: Record<VaultSourceID, string> = {};
+const __ownKeys: Record<VaultSourceID, { key: any; password: string }> = {};
 
-async function getSealingKey(sourceID: VaultSourceID): Promise<any> {
-    const password = __sourcePasswords[sourceID];
+function dropOwnKey(sourceID: VaultSourceID) {
+    const held = __ownKeys[sourceID];
+    if (held && held.key.isValid) held.key.destroy();
+    delete __ownKeys[sourceID];
+}
+
+/** The key to seal with, and whether this module owns it */
+export async function getSealingKey(source: VaultSource): Promise<any> {
+    const password = __sourcePasswords[source.id];
+    if (!password) throw new Error("Autofill: vault password not available");
+    const credentialsID = (source as any)._credentials?.id;
+    const vaultKey = credentialsID ? getFormatCPasswordKey(credentialsID) : null;
+    if (vaultKey) {
+        dropOwnKey(source.id);
+        return vaultKey;
+    }
+    const held = __ownKeys[source.id];
+    if (held && held.key.isValid && held.password === password) return held.key;
+    dropOwnKey(source.id);
     await installNativeArgon2();
-    const held = __sourceKeys[sourceID];
-    if (held && held.isValid && held.__password === password) return held;
-    if (held && held.isValid) held.destroy();
     const key = await v3.newPasswordKey(password, v3.ARGON2_PROFILES.mobile);
-    // Only to notice a password change within this session (memory only)
-    Object.defineProperty(key, "__password", { value: password, enumerable: false });
-    __sourceKeys[sourceID] = key;
+    __ownKeys[source.id] = { key, password };
     return key;
 }
 
@@ -125,8 +142,14 @@ export async function removeCredentialsForVault(sourceID: VaultSourceID): Promis
     await AutoFillBridge.removeEntriesForSourceID(sourceID);
 }
 
-export function setSourcePassword(sourceID: VaultSourceID, password: string) {
-    __sourcePasswords[sourceID] = password;
+/** Pass null when the vault locks: the password and any own key are dropped */
+export function setSourcePassword(sourceID: VaultSourceID, password: string | null) {
+    if (password) {
+        __sourcePasswords[sourceID] = password;
+        return;
+    }
+    delete __sourcePasswords[sourceID];
+    dropOwnKey(sourceID);
 }
 
 export async function storeAutofillCredentials(
@@ -134,9 +157,14 @@ export async function storeAutofillCredentials(
     override: boolean = false
 ): Promise<void> {
     const vaultConfig = getVaultConfig(sourceID);
-    if (vaultConfig.autofill || override) {
-        const source = getVaultSource(sourceID);
-        await storeCredentialsForVault(source);
+    if (!vaultConfig.autofill && !override) return;
+    // Called after the vault was unlocked or saved: a failure here must not
+    // make that look failed (re-check R1). Nothing is written on failure.
+    try {
+        await storeCredentialsForVault(getVaultSource(sourceID));
+    } catch (err) {
+        console.error(err);
+        notifyError("Auto-fill not updated", err?.message || String(err));
     }
 }
 
@@ -171,7 +199,7 @@ async function storeCredentialsForVault(source: VaultSource): Promise<void> {
         };
     }, {});
     // Seal, then write to native: nothing readable leaves this function
-    const key = await getSealingKey(source.id);
+    const key = await getSealingKey(source);
     const { data } = await v3.createContainer(
         new TextEncoder().encode(JSON.stringify(autofillEntries)),
         { password: { key }, contentType: AUTOFILL_CONTENT_TYPE }

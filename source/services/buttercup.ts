@@ -40,6 +40,31 @@ import { DatasourceConfig, OTP, VaultChooserItem, VaultDetails } from "../types"
 const __watchedVaultSources: Array<VaultSourceID> = [];
 let __mgr: VaultManager = null;
 
+/**
+ * Add a vault and store it only once its first unlock worked: the record
+ * of a format C vault is then only ever the Argon2id-sealed one, never the
+ * PBKDF2 string it starts as (re-check 2026-12-08, R5). A vault whose first
+ * unlock fails is not kept.
+ */
+async function addAndUnlockSource(
+    vaultMgr: VaultManager,
+    source: VaultSource,
+    password: string,
+    isNew: boolean
+): Promise<void> {
+    await vaultMgr.addSource(source, { store: false });
+    setBusyState("Unlocking Vault");
+    try {
+        await source.unlock(Credentials.fromPassword(password), {
+            initialiseRemote: isNew
+        });
+    } catch (err) {
+        await vaultMgr.removeSource(source.id).catch(() => {});
+        throw err;
+    }
+    await vaultMgr.dehydrateSource(source);
+}
+
 async function addDropboxVault(
     config: DatasourceConfig,
     vaultPath: VaultChooserItem,
@@ -64,11 +89,7 @@ async function addDropboxVault(
         config.type,
         sourceCredentialsRaw
     );
-    await vaultMgr.addSource(source);
-    setBusyState("Unlocking Vault");
-    await source.unlock(Credentials.fromPassword(password), {
-        initialiseRemote: isNew
-    });
+    await addAndUnlockSource(vaultMgr, source, password, isNew);
     return source.id;
 }
 
@@ -100,11 +121,7 @@ async function addMobileLocalFileVault(
         config.type,
         sourceCredentialsRaw
     );
-    await vaultMgr.addSource(source);
-    setBusyState("Unlocking Vault");
-    await source.unlock(Credentials.fromPassword(password), {
-        initialiseRemote: isNew
-    });
+    await addAndUnlockSource(vaultMgr, source, password, isNew);
     return source.id;
 }
 
@@ -159,11 +176,7 @@ async function addWebDAVVault(
         config.type,
         sourceCredentialsRaw
     );
-    await vaultMgr.addSource(source);
-    setBusyState("Unlocking Vault");
-    await source.unlock(Credentials.fromPassword(password), {
-        initialiseRemote: isNew
-    });
+    await addAndUnlockSource(vaultMgr, source, password, isNew);
     return source.id;
 }
 

@@ -85,13 +85,16 @@ async function handleStandardVaultUnlock(
     offlineMode: boolean = false
 ): Promise<void> {
     setBusyState("Unlocking vault");
-    await unlockSourceByID(sourceID, password, offlineMode);
-    if (!offlineMode) {
-        setBusyState("Updating auto-fill");
-        setSourceAutofillPassword(sourceID, password);
-        await storeAutofillCredentials(sourceID);
+    try {
+        await unlockSourceByID(sourceID, password, offlineMode);
+        if (!offlineMode) {
+            setBusyState("Updating auto-fill");
+            setSourceAutofillPassword(sourceID, password);
+            await storeAutofillCredentials(sourceID);
+        }
+    } finally {
+        setBusyState(null);
     }
-    setBusyState(null);
 }
 
 export function VaultMenu(props: VaultMenuProps) {
