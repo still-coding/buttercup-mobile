@@ -1,5 +1,5 @@
 import { gzip, ungzip } from "pako";
-import { DropboxClient } from "@buttercup/dropbox-client";
+import { DropboxClient } from "buttercup";
 import * as base64 from "base64-js";
 import { getSharedAppEnv } from "buttercup";
 import {

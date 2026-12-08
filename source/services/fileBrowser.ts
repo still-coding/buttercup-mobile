@@ -1,4 +1,4 @@
-import { DropboxClient } from "@buttercup/dropbox-client";
+import { DropboxClient } from "buttercup";
 import { DropboxInterface, FileSystemInterface } from "@buttercup/file-interface";
 import { LocalFileSystemInterface } from "../library/datasource/LocalFileInterface";
 import { DROPBOX_CLIENT_CONFIG } from "./dropbox";

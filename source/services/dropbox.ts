@@ -1,5 +1,5 @@
 import { Linking } from "react-native";
-import { DropboxClientConfig } from "@buttercup/dropbox-client";
+import { DropboxClientConfig } from "buttercup";
 import { createDropboxAuthRequest, dropboxStateMatches, exchangeDropboxCode } from "buttercup";
 import EventEmitter from "eventemitter3";
 
