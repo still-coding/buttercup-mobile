@@ -172,11 +172,18 @@ export function VaultMenu(props: VaultMenuProps) {
                         return;
                     }
                     return getBiometricCredentialsForSource(vault.id).then(password => {
+                        if (!password) {
+                            // Cancelled, or "Use password"
+                            setUnlockVaultTarget(vault.id);
+                            return;
+                        }
                         handleUnlockPromptComplete(password, vault.id);
                     });
                 })
                 .catch(err => {
                     console.error(err);
+                    notifyError("Fingerprint unlock failed", err.message);
+                    setUnlockVaultTarget(vault.id);
                 });
         },
         [biometricsEnabled, handleUnlockPromptComplete, onVaultOpen, vaultTargetHasBiometrics]

@@ -18,6 +18,7 @@ import {
 } from "buttercup";
 import { initAppEnv } from "./appEnv";
 import { initialiseFormatC, removeFormatCPin } from "./formatC";
+import { removeLegacyBiometricStore } from "./biometrics";
 import { setBusyState } from "./busyState";
 import { getAsyncStorage, getSecureStorage } from "./storage";
 import { updateSearchCaches } from "./search";
@@ -305,6 +306,9 @@ export async function initialise() {
     await getVaultManager().rehydrate();
     await removeLegacyAutofillStores().catch(err => {
         console.error("Failed removing legacy autofill stores", err);
+    });
+    await removeLegacyBiometricStore().catch(err => {
+        console.error("Failed removing legacy fingerprint store", err);
     });
 }
 
