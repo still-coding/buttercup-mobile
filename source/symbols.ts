@@ -5,7 +5,10 @@ export const BRAND_COLOUR = "#00B7AC";
 export const CRYPTO_DERIVATION_ROUNDS = 125000;
 
 export const ERR_GOOGLE_DRIVE_UNSUPPORTED =
-    "Google Drive vaults are no longer supported. Remove this vault, then add the vault file again from Dropbox, WebDAV or a local file.";
+    "Google Drive vaults are no longer supported. Remove this vault, then add the vault file again from Dropbox or a local file.";
+
+export const ERR_WEBDAV_UNSUPPORTED =
+    "WebDAV vaults are no longer supported. Remove this vault, then add the vault file again from Dropbox or a local file.";
 
 export const VAULT_AUTOLOCK_OPTIONS = [
     { title: "Disabled", enabled: false, delay: null },

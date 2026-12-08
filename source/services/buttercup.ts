@@ -34,7 +34,7 @@ import {
 import { notifyError } from "../library/notifications";
 import "../library/datasource/MobileLocalFileDatasource";
 import { LocalFileSystemInterface } from "../library/datasource/LocalFileInterface";
-import { ERR_GOOGLE_DRIVE_UNSUPPORTED } from "../symbols";
+import { ERR_GOOGLE_DRIVE_UNSUPPORTED, ERR_WEBDAV_UNSUPPORTED } from "../symbols";
 import { DatasourceConfig, OTP, VaultChooserItem, VaultDetails } from "../types";
 
 const __watchedVaultSources: Array<VaultSourceID> = [];
@@ -137,7 +137,7 @@ export async function addVault(
     } else if (type === "googledrive") {
         throw new Error(ERR_GOOGLE_DRIVE_UNSUPPORTED);
     } else if (type === "webdav") {
-        sourceID = await addWebDAVVault(config, vaultPath, password);
+        throw new Error(ERR_WEBDAV_UNSUPPORTED);
     } else if (type === "mobilelocalfile") {
         sourceID = await addMobileLocalFileVault(config, vaultPath, password);
     } else {
@@ -150,34 +150,6 @@ export async function addVault(
     setSourceAutofillPassword(sourceID, password);
     await storeAutofillCredentials(sourceID);
     return sourceID;
-}
-
-async function addWebDAVVault(
-    config: DatasourceConfig,
-    vaultPath: VaultChooserItem,
-    password: string
-): Promise<VaultSourceID> {
-    const isNew = !vaultPath.identifier;
-    const filename = vaultPath.name;
-    const filePath = isNew
-        ? path.join(vaultPath.parent?.identifier ?? "/", filename)
-        : vaultPath.identifier;
-    const sourceCredentials = Credentials.fromDatasource(
-        {
-            ...config,
-            path: filePath
-        },
-        password
-    );
-    const sourceCredentialsRaw = await sourceCredentials.toSecureString();
-    const vaultMgr = getVaultManager();
-    const source = new VaultSource(
-        filenameToVaultName(filename as string),
-        config.type,
-        sourceCredentialsRaw
-    );
-    await addAndUnlockSource(vaultMgr, source, password, isNew);
-    return source.id;
 }
 
 async function attachVaultManagerWatchers() {
@@ -469,6 +441,9 @@ export async function unlockSourceByID(
     const source = vaultMgr.getSourceForID(sourceID);
     if (source.type === "googledrive") {
         throw new Error(ERR_GOOGLE_DRIVE_UNSUPPORTED);
+    }
+    if (source.type === "webdav") {
+        throw new Error(ERR_WEBDAV_UNSUPPORTED);
     }
     if (source.status !== VaultSourceStatus.Locked) {
         throw new Error(`Cannot unlock vault: Vault in invalid state: ${source.status}`);

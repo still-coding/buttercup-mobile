@@ -1,7 +1,6 @@
 import {
     DatasourceConfiguration,
     DatasourceConfigurationDropbox,
-    DatasourceConfigurationWebDAV,
     EntryID,
     EntryType,
     GroupID,
@@ -19,7 +18,6 @@ export interface DatasourceConfigurationMobileLocalFile extends DatasourceConfig
 
 export type DatasourceConfig =
     | DatasourceConfigurationDropbox
-    | DatasourceConfigurationWebDAV
     | DatasourceConfigurationMobileLocalFile
     | {
           type: string;

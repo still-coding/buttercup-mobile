@@ -1,5 +1,4 @@
 import { gzip, ungzip } from "pako";
-import { WebDAVClient, WebDAVClientOptions, createClient } from "webdav";
 import { DropboxClient } from "@buttercup/dropbox-client";
 import * as base64 from "base64-js";
 import { getSharedAppEnv } from "buttercup";
@@ -172,16 +171,6 @@ export function getAdapter(): IocaneAdapter {
     return adapter;
 }
 
-function createPreparedWebDAVClient(remoteURL: string, options: WebDAVClientOptions): WebDAVClient {
-    return createClient(remoteURL, {
-        ...options,
-        headers: {
-            ...(options?.headers ?? {}),
-            "Cache-Control": "no-store, no-cache"
-        }
-    });
-}
-
 export function initAppEnv() {
     if (__hasInitialised) return;
     __hasInitialised = true;
@@ -206,7 +195,6 @@ export function initAppEnv() {
         "env/v1/isClosedEnv": () => true,
         "net/dropbox/v1/newClient": (token: string) =>
             new DropboxClient(token, { ...DROPBOX_CLIENT_CONFIG }),
-        "net/webdav/v1/newClient": createPreparedWebDAVClient,
         "rng/v1/uuid": generateUUID
     });
 }

@@ -2,7 +2,6 @@ import { EntryType } from "buttercup";
 import { deepFreeze } from "./freeze";
 import ICON_DROPBOX from "../../resources/images/dropbox-256.png";
 import ICON_LOCAL from "../../resources/images/localfile-512.png";
-import ICON_WEBDAV from "../../resources/images/webdav-256.png";
 
 interface VaultType {
     title: string;
@@ -11,11 +10,6 @@ interface VaultType {
 }
 
 const INT_VAULT_TYPES: { [type: string]: VaultType } = {
-    webdav: {
-        title: "WebDAV",
-        icon: ICON_WEBDAV,
-        enabled: true
-    },
     dropbox: {
         title: "Dropbox",
         icon: ICON_DROPBOX,

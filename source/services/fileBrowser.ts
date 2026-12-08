@@ -1,6 +1,5 @@
-import { AuthType, createClient as createWebDAVClient } from "webdav";
 import { DropboxClient } from "@buttercup/dropbox-client";
-import { DropboxInterface, FileSystemInterface, WebDAVInterface } from "@buttercup/file-interface";
+import { DropboxInterface, FileSystemInterface } from "@buttercup/file-interface";
 import { LocalFileSystemInterface } from "../library/datasource/LocalFileInterface";
 import { DROPBOX_CLIENT_CONFIG } from "./dropbox";
 
@@ -23,19 +22,4 @@ export async function prepareDropboxInterface(token: string): Promise<void> {
 
 export async function prepareLocalFileInterface(): Promise<void> {
     __interface = new LocalFileSystemInterface({});
-}
-
-export async function prepareWebDAVInterface(
-    url: string,
-    username: string,
-    password: string
-): Promise<void> {
-    const webdavClient = createWebDAVClient(url, {
-        authType: AuthType.Password,
-        username,
-        password
-    });
-    __interface = new WebDAVInterface({
-        webdavClient
-    });
 }
