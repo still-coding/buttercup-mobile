@@ -126,6 +126,7 @@
         ]
     },
     "overrides": {
-        "buttercup": "npm:@still-coding/buttercup@^7.11.0"
+        "buttercup": "npm:@still-coding/buttercup@^7.11.0",
+        "minimatch@>=11.0.0 <11.0.12": "11.0.12"
     }
 }
