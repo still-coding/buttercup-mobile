@@ -2,6 +2,7 @@ package com.buttercup.autofill;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.WindowManager;
 import android.util.Log;
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
@@ -31,6 +32,7 @@ public class AutoFillActivity extends ReactActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         SoLoader.init(this, false);
     }
 

@@ -2,7 +2,7 @@ import { randomBytes } from "react-native-randombytes";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Platform, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
 import { useSingleState } from "react-obstate";
-import Clipboard from "@react-native-clipboard/clipboard";
+import { copySecret } from "../../library/clipboard";
 import Slider from "@react-native-community/slider";
 import {
     Button,
@@ -169,7 +169,7 @@ export function PasswordGeneratorScreen({ navigation }) {
         });
     }, [generatePassword]);
     const handleCopyPasswordPress = useCallback(() => {
-        Clipboard.setString(currentPassword);
+        copySecret(currentPassword);
         notifySuccess("Password Copied", `The generated password was copied`);
         navigateBack();
     }, [currentPassword, navigateBack]);

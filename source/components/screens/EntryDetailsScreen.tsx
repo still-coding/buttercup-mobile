@@ -20,7 +20,7 @@ import {
     TopNavigationAction
 } from "@ui-kitten/components";
 import { useSingleState } from "react-obstate";
-import Clipboard from "@react-native-clipboard/clipboard";
+import { copySecret } from "../../library/clipboard";
 import { EntryFieldValue, VisibleField } from "./vault-contents/EntryFieldValue";
 import { ConfirmPrompt } from "../prompts/ConfirmPrompt";
 import { SiteIcon } from "../media/SiteIcon";
@@ -199,10 +199,10 @@ export function EntryDetailsScreen({ navigation, route }) {
             if (field.valueType === EntryPropertyValueType.OTP) {
                 // Copy code instead of raw value
                 const otpCode = entryOTPs[field.property]?.currentCode ?? "";
-                Clipboard.setString(otpCode);
+                copySecret(otpCode);
             } else {
                 // Copy raw value
-                Clipboard.setString(field.value);
+                copySecret(field.value);
             }
             notifySuccess("Field Copied", `Copied '${field.property}' value`);
         },

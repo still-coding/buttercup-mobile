@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Release builds trust only the system's certificate authorities: a CA the
+     user (or a device policy, or malware with the user's help) installs can't
+     intercept vault traffic (audit 2026-12-08, finding 11). Debug builds use
+     src/debug/res/xml/network_security_config.xml. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
-            <certificates src="user" />
         </trust-anchors>
     </base-config>
 </network-security-config>
