@@ -36,11 +36,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="otpauth" />
             </intent-filter>
-            <intent-filter android:label="Buttercup protocol">
+            <!-- Dropbox sign-in redirect only (PKCE code, checked against the
+                 pending sign-in's state). Own scheme, so the upstream app and
+                 old buttercup:// links can't receive or send it. -->
+            <intent-filter android:label="Buttercup Dropbox sign-in">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="buttercup" />
+                <data android:scheme="buttercuppq" android:host="auth" android:path="/dropbox" />
             </intent-filter>
         </activity>
         <activity android:name=".autofill.AutoFillActivity"

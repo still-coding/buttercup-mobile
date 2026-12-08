@@ -9,7 +9,7 @@ import {
     prepareLocalFileInterface,
     prepareWebDAVInterface
 } from "../../../services/fileBrowser";
-import { generateAuthorisationURL as generateDropboxAuthorisationURL } from "../../../services/dropbox";
+import { startDropboxSignIn } from "../../../services/dropbox";
 import { webdavConnectionValid } from "../../../library/webdav";
 import { notifyError, notifySuccess } from "../../../library/notifications";
 import { DatasourceConfig } from "../../../types";
@@ -74,23 +74,27 @@ export function ConnectionDetails(props: ConnectionDetailsProps) {
 function DropboxConnection(props: ConnectionDetailsProps) {
     const { onCanContinue, vaultType } = props;
     const [status, setStatus] = useState<DropboxState>(DropboxState.Idle);
-    const dropboxToken = useDropboxToken();
-    const dropboxAuthURL: string = useMemo(generateDropboxAuthorisationURL, []);
+    const dropboxSignIn = useDropboxToken();
     const handleAuthorisation = useCallback(() => {
         disableCurrentInterface();
-        Linking.openURL(dropboxAuthURL);
         setStatus(DropboxState.Connecting);
-    }, [dropboxAuthURL]);
+        startDropboxSignIn().catch(err => {
+            console.error(err);
+            setStatus(DropboxState.Idle);
+        });
+    }, []);
     useEffect(() => {
-        if (dropboxToken) {
+        if (dropboxSignIn) {
             setStatus(DropboxState.Connected);
-            prepareDropboxInterface(dropboxToken);
+            prepareDropboxInterface(dropboxSignIn.token);
             onCanContinue(true, {
-                token: dropboxToken,
+                token: dropboxSignIn.token,
+                refreshToken: dropboxSignIn.refreshToken,
+                appKey: dropboxSignIn.appKey,
                 type: vaultType
             });
         }
-    }, [dropboxToken]);
+    }, [dropboxSignIn]);
     return (
         <>
             <Layout style={styles.status}>

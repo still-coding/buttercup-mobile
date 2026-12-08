@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getEmitter } from "../services/dropbox";
+import { DropboxSignIn, getEmitter } from "../services/dropbox";
 
-export function useDropboxToken(): string | null {
-    const [token, setToken] = useState<string>(null);
+export function useDropboxToken(): DropboxSignIn | null {
+    const [signIn, setSignIn] = useState<DropboxSignIn>(null);
     const emitter = useMemo(getEmitter, []);
-    const onToken = useCallback((payload: { token: string }) => {
-        if (payload?.token) setToken(payload.token);
+    const onToken = useCallback((payload: DropboxSignIn) => {
+        if (payload?.token) setSignIn(payload);
     }, []);
     useEffect(() => {
         emitter.on("token", onToken);
@@ -13,5 +13,5 @@ export function useDropboxToken(): string | null {
             emitter.off("token", onToken);
         };
     }, [emitter]);
-    return token;
+    return signIn;
 }
