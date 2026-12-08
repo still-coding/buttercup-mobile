@@ -29,7 +29,6 @@ module.exports = mergeConfig(defaultConfig, {
         // },
         assetExts: assetExts.filter(ext => ext !== "svg"),
         extraNodeModules: {
-            crypto: require.resolve("crypto-browserify"),
             path: require.resolve("path-browserify"),
             stream: require.resolve("stream-browserify")
         },

@@ -1,4 +1,3 @@
-import { randomBytes } from "react-native-randombytes";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Platform, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
 import { useSingleState } from "react-obstate";
@@ -19,9 +18,9 @@ import {
     TopNavigationAction
 } from "@ui-kitten/components";
 import { notifySuccess } from "../../library/notifications";
+import { randomPassword } from "../../library/randomPassword";
 import { GENERATOR, GeneratorMode } from "../../state/generator";
 
-const MAX_RANDOM_INT = 4294967295;
 const { MONO_FONT } = Platform.select({
     ios: {
         MONO_FONT: "Courier New"
@@ -98,35 +97,16 @@ const styles = StyleSheet.create({
     }
 });
 
-async function generateRandomBytes(count: number): Promise<Buffer> {
-    return new Promise<Buffer>((resolve, reject) => {
-        randomBytes(count, (err: Error, bytes: Buffer) => {
-            if (err) {
-                return reject(err);
-            }
-            resolve(bytes);
-        });
-    });
-}
-
 async function generateRandomPassword(
     selectedOptions: Array<string>,
     length: number
 ): Promise<string> {
-    if (length <= 0) return "";
     const chars = OPTIONS.reduce(
         (output: string, option) =>
             selectedOptions.includes(option.key) ? `${output}${option.characters}` : output,
         ""
     );
-    const output: Array<string> = [];
-    for (let i = 0; i < length; i += 1) {
-        const randBytes = await generateRandomBytes(4);
-        const rand = parseInt(randBytes.toString("hex"), 16) / MAX_RANDOM_INT;
-        const charIndex = Math.floor(rand * chars.length);
-        output.push(chars[charIndex]);
-    }
-    return output.join("");
+    return randomPassword(chars, length);
 }
 
 export function PasswordGeneratorScreen({ navigation }) {
