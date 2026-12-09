@@ -6,7 +6,6 @@ import {
     EntryID,
     EntryPropertyValueType,
     GroupID,
-    TextDatasource,
     Vault,
     VaultManager,
     VaultSource,
@@ -18,6 +17,7 @@ import {
 } from "buttercup";
 import { initAppEnv } from "./appEnv";
 import { initialiseFormatC, removeFormatCPin } from "./formatC";
+import { removeLegacyBiometricStore } from "./biometrics";
 import { setBusyState } from "./busyState";
 import { getAsyncStorage, getSecureStorage } from "./storage";
 import { updateSearchCaches } from "./search";
@@ -26,17 +26,43 @@ import { removeMissingSources, removeSourceOTPs, setSourceOTPs } from "./otpAll"
 import { getVaultConfig, clearConfig } from "./config";
 import { updateSourceItemsCount } from "./statistics";
 import {
+    removeLegacyAutofillStores,
     setSourcePassword as setSourceAutofillPassword,
     storeAutofillCredentials
 } from "./intermediateCredentials";
-import { registerAuthWatchers as registerGoogleAuthWatchers, writeNewEmptyVault } from "./google";
 import { notifyError } from "../library/notifications";
 import "../library/datasource/MobileLocalFileDatasource";
 import { LocalFileSystemInterface } from "../library/datasource/LocalFileInterface";
+import { ERR_GOOGLE_DRIVE_UNSUPPORTED, ERR_WEBDAV_UNSUPPORTED } from "../symbols";
 import { DatasourceConfig, OTP, VaultChooserItem, VaultDetails } from "../types";
 
 const __watchedVaultSources: Array<VaultSourceID> = [];
 let __mgr: VaultManager = null;
+
+/**
+ * Add a vault and store it only once its first unlock worked: the record
+ * of a format C vault is then only ever the Argon2id-sealed one, never the
+ * PBKDF2 string it starts as (re-check 2026-12-08, R5). A vault whose first
+ * unlock fails is not kept.
+ */
+async function addAndUnlockSource(
+    vaultMgr: VaultManager,
+    source: VaultSource,
+    password: string,
+    isNew: boolean
+): Promise<void> {
+    await vaultMgr.addSource(source, { store: false });
+    setBusyState("Unlocking Vault");
+    try {
+        await source.unlock(Credentials.fromPassword(password), {
+            initialiseRemote: isNew
+        });
+    } catch (err) {
+        await vaultMgr.removeSource(source.id).catch(() => {});
+        throw err;
+    }
+    await vaultMgr.dehydrateSource(source);
+}
 
 async function addDropboxVault(
     config: DatasourceConfig,
@@ -62,48 +88,7 @@ async function addDropboxVault(
         config.type,
         sourceCredentialsRaw
     );
-    await vaultMgr.addSource(source);
-    setBusyState("Unlocking Vault");
-    await source.unlock(Credentials.fromPassword(password), {
-        initialiseRemote: isNew
-    });
-    return source.id;
-}
-
-async function addGoogleDriveVault(
-    config: DatasourceConfig,
-    vaultPath: VaultChooserItem,
-    password: string
-): Promise<VaultSourceID> {
-    const isNew = !vaultPath?.identifier;
-    const { name: filename } = vaultPath;
-    const fileID = isNew
-        ? await writeNewEmptyVault(
-              config.token,
-              (vaultPath.parent?.identifier as string) ?? null,
-              filename,
-              password
-          )
-        : vaultPath.identifier;
-    const sourceCredentials = Credentials.fromDatasource(
-        {
-            ...config,
-            fileID
-        },
-        password
-    );
-    const sourceCredentialsRaw = await sourceCredentials.toSecureString();
-    const vaultMgr = getVaultManager();
-    const source = new VaultSource(
-        filenameToVaultName(filename),
-        config.type,
-        sourceCredentialsRaw
-    );
-    await vaultMgr.addSource(source);
-    setBusyState("Unlocking Vault");
-    await source.unlock(Credentials.fromPassword(password), {
-        initialiseRemote: isNew
-    });
+    await addAndUnlockSource(vaultMgr, source, password, isNew);
     return source.id;
 }
 
@@ -135,11 +120,7 @@ async function addMobileLocalFileVault(
         config.type,
         sourceCredentialsRaw
     );
-    await vaultMgr.addSource(source);
-    setBusyState("Unlocking Vault");
-    await source.unlock(Credentials.fromPassword(password), {
-        initialiseRemote: isNew
-    });
+    await addAndUnlockSource(vaultMgr, source, password, isNew);
     return source.id;
 }
 
@@ -153,9 +134,9 @@ export async function addVault(
     if (type === "dropbox") {
         sourceID = await addDropboxVault(config, vaultPath, password);
     } else if (type === "googledrive") {
-        sourceID = await addGoogleDriveVault(config, vaultPath, password);
+        throw new Error(ERR_GOOGLE_DRIVE_UNSUPPORTED);
     } else if (type === "webdav") {
-        sourceID = await addWebDAVVault(config, vaultPath, password);
+        throw new Error(ERR_WEBDAV_UNSUPPORTED);
     } else if (type === "mobilelocalfile") {
         sourceID = await addMobileLocalFileVault(config, vaultPath, password);
     } else {
@@ -168,38 +149,6 @@ export async function addVault(
     setSourceAutofillPassword(sourceID, password);
     await storeAutofillCredentials(sourceID);
     return sourceID;
-}
-
-async function addWebDAVVault(
-    config: DatasourceConfig,
-    vaultPath: VaultChooserItem,
-    password: string
-): Promise<VaultSourceID> {
-    const isNew = !vaultPath.identifier;
-    const filename = vaultPath.name;
-    const filePath = isNew
-        ? path.join(vaultPath.parent?.identifier ?? "/", filename)
-        : vaultPath.identifier;
-    const sourceCredentials = Credentials.fromDatasource(
-        {
-            ...config,
-            path: filePath
-        },
-        password
-    );
-    const sourceCredentialsRaw = await sourceCredentials.toSecureString();
-    const vaultMgr = getVaultManager();
-    const source = new VaultSource(
-        filenameToVaultName(filename as string),
-        config.type,
-        sourceCredentialsRaw
-    );
-    await vaultMgr.addSource(source);
-    setBusyState("Unlocking Vault");
-    await source.unlock(Credentials.fromPassword(password), {
-        initialiseRemote: isNew
-    });
-    return source.id;
 }
 
 async function attachVaultManagerWatchers() {
@@ -297,13 +246,6 @@ export function getAllSourceIDs(): Array<VaultSourceID> {
     return getVaultManager().sources.map(source => source.id);
 }
 
-export async function getEmptyVault(password: string): Promise<string> {
-    const creds = Credentials.fromPassword(password);
-    const vault = Vault.createWithDefaults();
-    const tds = new TextDatasource(Credentials.fromPassword(password));
-    return tds.save(vault.format.getHistory(), creds);
-}
-
 export function getEntryFacade(sourceID: VaultSourceID, entryID: EntryID): EntryFacade {
     const { vault } = getVaultManager().getSourceForID(sourceID);
     const entry = vault.findEntryByID(entryID);
@@ -339,7 +281,12 @@ export async function initialise() {
     await initialiseFormatC();
     await attachVaultManagerWatchers();
     await getVaultManager().rehydrate();
-    registerGoogleAuthWatchers();
+    await removeLegacyAutofillStores().catch(err => {
+        console.error("Failed removing legacy autofill stores", err);
+    });
+    await removeLegacyBiometricStore().catch(err => {
+        console.error("Failed removing legacy fingerprint store", err);
+    });
 }
 
 export async function reset() {
@@ -484,6 +431,12 @@ export async function unlockSourceByID(
 ): Promise<void> {
     const vaultMgr = getVaultManager();
     const source = vaultMgr.getSourceForID(sourceID);
+    if (source.type === "googledrive") {
+        throw new Error(ERR_GOOGLE_DRIVE_UNSUPPORTED);
+    }
+    if (source.type === "webdav") {
+        throw new Error(ERR_WEBDAV_UNSUPPORTED);
+    }
     if (source.status !== VaultSourceStatus.Locked) {
         throw new Error(`Cannot unlock vault: Vault in invalid state: ${source.status}`);
     }

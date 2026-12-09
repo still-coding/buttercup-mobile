@@ -9,7 +9,7 @@ import { AutofillItemsScreen } from "../../screens/autofill/AutofillItemsScreen"
 const { Navigator, Screen } = createStackNavigator();
 
 const HomeNavigator = () => (
-    <Navigator headerMode="none">
+    <Navigator id="AutofillHome" screenOptions={{ headerShown: false }}>
         <Screen name="Home" component={AutofillHomeScreen} />
         <Screen name="Items" component={AutofillItemsScreen} />
     </Navigator>

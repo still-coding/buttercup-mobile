@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 
@@ -36,18 +36,20 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="otpauth" />
             </intent-filter>
-            <intent-filter android:label="Buttercup protocol">
+            <!-- Dropbox sign-in redirect only (PKCE code, checked against the
+                 pending sign-in's state). Own scheme, so the upstream app and
+                 old buttercup:// links can't receive or send it. -->
+            <intent-filter android:label="Buttercup Dropbox sign-in">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="buttercup" />
+                <data android:scheme="buttercuppq" android:host="auth" android:path="/dropbox" />
             </intent-filter>
         </activity>
         <activity android:name=".autofill.AutoFillActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
             android:windowSoftInputMode="adjustResize"
         />
-        <activity android:name="com.facebook.react.devsupport.DevSettingsActivity" />
         <service
             android:name=".autofill.BCAutoFillService"
             android:label="Buttercup Autofill Service"

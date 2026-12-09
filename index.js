@@ -4,6 +4,8 @@
 
 // Must come first: crypto.getRandomValues for iocane/3 (Hermes has no Web Crypto)
 import "react-native-get-random-values";
+// Spec-complete URL and URLSearchParams (RN's own lack URLSearchParams.get)
+import "react-native-url-polyfill/auto";
 import "./shim";
 
 import { AppRegistry } from "react-native";

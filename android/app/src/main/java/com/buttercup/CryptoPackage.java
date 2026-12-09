@@ -21,6 +21,8 @@ public class CryptoPackage implements ReactPackage {
     public List<NativeModule> createNativeModules(ReactApplicationContext reactContext) {
         List<NativeModule> modules = new ArrayList<>();
         modules.add(new CryptoBridge(reactContext));
+        modules.add(new BCBiometrics(reactContext));
+        modules.add(new BCClipboard(reactContext));
         return modules;
     }
 

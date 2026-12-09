@@ -1,18 +1,10 @@
-export const BIOMETRICS_ERROR_NOT_ENROLLED = "NOT_ENROLLED";
-
-export const BRAND_COLOUR = "#00B7AC";
-
 export const CRYPTO_DERIVATION_ROUNDS = 125000;
 
-const GOOGLE_DRIVE_BASE_SCOPES = ["email", "profile"];
-export const GOOGLE_DRIVE_SCOPES_STANDARD = [
-    ...GOOGLE_DRIVE_BASE_SCOPES,
-    "https://www.googleapis.com/auth/drive.file" // Per-file access
-];
-export const GOOGLE_DRIVE_SCOPES_PERMISSIVE = [
-    ...GOOGLE_DRIVE_BASE_SCOPES,
-    "https://www.googleapis.com/auth/drive"
-];
+export const ERR_GOOGLE_DRIVE_UNSUPPORTED =
+    "Google Drive vaults are no longer supported. Remove this vault, then add the vault file again from Dropbox or a local file.";
+
+export const ERR_WEBDAV_UNSUPPORTED =
+    "WebDAV vaults are no longer supported. Remove this vault, then add the vault file again from Dropbox or a local file.";
 
 export const VAULT_AUTOLOCK_OPTIONS = [
     { title: "Disabled", enabled: false, delay: null },

@@ -9,6 +9,7 @@ import com.rnfs.RNFSPackage;
 import org.spongycastle.jce.provider.BouncyCastleProvider;
 import java.security.Security;
 import android.os.Bundle;
+import android.view.WindowManager;
 
 public class MainActivity extends ReactActivity {
 
@@ -19,6 +20,9 @@ public class MainActivity extends ReactActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(null);
+        // No screenshots, screen recording or app-switcher preview of vaults
+        // (audit 2026-12-08, finding 11)
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
     }
 
     /**

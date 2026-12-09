@@ -24,12 +24,8 @@ module.exports = mergeConfig(defaultConfig, {
         })
     },
     resolver: {
-        // alias: {
-        //     webdav: require.resolve("webdav/dist/node/index.js")
-        // },
         assetExts: assetExts.filter(ext => ext !== "svg"),
         extraNodeModules: {
-            crypto: require.resolve("crypto-browserify"),
             path: require.resolve("path-browserify"),
             stream: require.resolve("stream-browserify")
         },

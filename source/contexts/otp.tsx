@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { HOTP, TOTP, URI as OTPURI } from "otpauth";
-import queryString from "query-string";
 import { ChildElements } from "../types";
 import { OTP, OTPCode } from "../types";
 
@@ -65,9 +64,8 @@ function updateCode(item: OTP): OTPCode {
             valid: false
         };
     }
-    const { image = null } = queryString.parse(search) as {
-        image: string;
-    };
+    // URLSearchParams comes from react-native-url-polyfill (loaded in index.js)
+    const image = new URLSearchParams(search).get("image");
     return {
         ...item,
         id,

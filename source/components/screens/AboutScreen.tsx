@@ -105,8 +105,8 @@ export function AboutScreen({ navigation }) {
                         information.
                     </Text>
                     <Text category="p1" style={styles.paragraph}>
-                        Compliment this mobile app with the Desktop application and Browser
-                        Extension, available below.
+                        Use it together with the desktop app for Linux and Windows: both open the
+                        same vaults.
                     </Text>
                 </Card>
             </Layout>

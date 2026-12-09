@@ -23,7 +23,7 @@ import { rootNavigationRef } from "../../state/navigation";
 const { Navigator, Screen } = createStackNavigator();
 
 const StandardNavigator = () => (
-    <Navigator screenOptions={{ headerShown: false }}>
+    <Navigator id="Standard" screenOptions={{ headerShown: false }}>
         <Screen name="Home" component={HomeNavigator} />
         <Screen name="About" component={AboutScreen} />
         <Screen name="Vault" component={VaultNavigator} />
@@ -39,13 +39,13 @@ const StandardNavigator = () => (
 );
 
 const ModalNavigator = () => (
-    <Navigator screenOptions={{ headerShown: false }}>
+    <Navigator id="ModalStack" screenOptions={{ headerShown: false }}>
         <Screen name="PasswordGenerator" component={PasswordGeneratorScreen} />
     </Navigator>
 );
 
 const RootNavigator = () => (
-    <Navigator screenOptions={{ headerShown: false, presentation: "modal" }}>
+    <Navigator id="Root" screenOptions={{ headerShown: false, presentation: "modal" }}>
         <Screen name="Main" component={StandardNavigator} />
         <Screen name="Modal" component={ModalNavigator} />
     </Navigator>

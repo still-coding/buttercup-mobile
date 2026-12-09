@@ -15,7 +15,7 @@ import { AutofillContext } from "../../../contexts/autofill";
 import { AutoFillBridge } from "../../../services/autofillBridge";
 import { VAULT } from "../../../state/vault";
 import { AUTOFILL } from "../../../state/autofill";
-import { extractDomain } from "../../../library/url";
+import { domainsMatch, extractDomain } from "../../../library/url";
 import { IntermediateEntry } from "../../../types";
 
 interface VaultContentsItemDisplay {
@@ -60,10 +60,6 @@ function domainMatchEntries(
             return domains.some(domain => domainsMatch(urlDomain, domain));
         })
     );
-}
-
-function domainsMatch(domain1: string, domain2: string): boolean {
-    return domain1 === domain2 || domain1.endsWith(domain2) || domain2.endsWith(domain1);
 }
 
 function prepareListContents(

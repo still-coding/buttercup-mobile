@@ -24,7 +24,15 @@ const __warnedRollbacks = new Set<string>();
  * pure-JS default would take minutes at vault parameters. iocane runs its
  * known-answer self-tests first and keeps the default if they fail.
  */
-async function installNativeArgon2(): Promise<void> {
+let __argon2Installed: Promise<void> | null = null;
+
+/** Idempotent: also needed by the autofill screen, which runs no app init */
+export function installNativeArgon2(): Promise<void> {
+    if (!__argon2Installed) __argon2Installed = installNativeArgon2Once();
+    return __argon2Installed;
+}
+
+async function installNativeArgon2Once(): Promise<void> {
     try {
         await v3.setArgon2idImplementation(async (password, salt, { m, t, p }) => {
             const output = await CryptoBridge.argon2id(
@@ -185,7 +193,11 @@ function buildHooks(): FormatCHooks {
         },
         confirmKdf,
         onRollback: warnRollback,
-        checkLoadedVault
+        checkLoadedVault,
+        // Each rekey links to the previous key epoch (iocane/3 format v2), so a
+        // replayed epoch this device skipped is refused (audit finding 6, R3).
+        // Only desktop 2.30+ and mobile 2.8.0-pq+ open a vault after that.
+        writeEpochLinks: true
     };
 }
 

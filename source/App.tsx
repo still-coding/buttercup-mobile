@@ -25,7 +25,8 @@ function _App(props: AppProps = {}) {
         (appState: AppStateStatus) => {
             if (isAutofill) return;
             if (appState === "inactive" || appState === "background") {
-                navigate("Cover");
+                // React Navigation 7 no longer navigates into child navigators from the root
+                navigate("Main", { screen: "Cover" });
             }
         },
         [isAutofill]

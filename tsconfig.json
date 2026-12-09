@@ -14,7 +14,10 @@
         "skipLibCheck": true,
         "strict": false,
         "target": "esnext",
-        "typeRoots": ["./source/typings"]
+        "typeRoots": ["./source/typings"],
+        // The base config lists "jest" and "react-native" types, which are not
+        // in typeRoots; TypeScript 4 skipped them silently, 5 fails
+        "types": []
     },
     "exclude": [
         "node_modules", "babel.config.js", "metro.config.js"

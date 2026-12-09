@@ -1,8 +1,6 @@
 import {
     DatasourceConfiguration,
     DatasourceConfigurationDropbox,
-    DatasourceConfigurationGoogleDrive,
-    DatasourceConfigurationWebDAV,
     EntryID,
     EntryType,
     GroupID,
@@ -20,18 +18,11 @@ export interface DatasourceConfigurationMobileLocalFile extends DatasourceConfig
 
 export type DatasourceConfig =
     | DatasourceConfigurationDropbox
-    | DatasourceConfigurationGoogleDrive
-    | DatasourceConfigurationWebDAV
     | DatasourceConfigurationMobileLocalFile
     | {
           type: string;
           [key: string]: any;
       };
-
-export interface GoogleOAuthToken {
-    accessToken: string;
-    refreshToken: string;
-}
 
 export interface IntermediateEntry {
     id: EntryID;
@@ -47,6 +38,8 @@ export interface IntermediateVault {
     name: string;
     type: string;
     authToken?: string;
+    /** Argon2id parameters of the sealed entries, recorded when this app sealed them */
+    kdf?: { m: number; t: number; p: number };
 }
 
 export interface OTPCode extends OTP {

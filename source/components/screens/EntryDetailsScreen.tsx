@@ -5,7 +5,6 @@ import {
     EntryPropertyType,
     EntryPropertyValueType,
     GroupID,
-    fieldsToProperties,
     VaultSourceID
 } from "buttercup";
 import {
@@ -21,7 +20,7 @@ import {
     TopNavigationAction
 } from "@ui-kitten/components";
 import { useSingleState } from "react-obstate";
-import Clipboard from "@react-native-clipboard/clipboard";
+import { copySecret } from "../../library/clipboard";
 import { EntryFieldValue, VisibleField } from "./vault-contents/EntryFieldValue";
 import { ConfirmPrompt } from "../prompts/ConfirmPrompt";
 import { SiteIcon } from "../media/SiteIcon";
@@ -32,7 +31,7 @@ import { VaultContext } from "../../contexts/vault";
 import { VAULT } from "../../state/vault";
 import { setBusyState } from "../../services/busyState";
 import { deleteEntry } from "../../services/buttercup";
-import { getEntryDomain, humanReadableEntryType } from "../../library/entry";
+import { humanReadableEntryType } from "../../library/entry";
 import { notifyError, notifySuccess } from "../../library/notifications";
 
 const MENU_ITEMS = [
@@ -181,14 +180,6 @@ export function EntryDetailsScreen({ navigation, route }) {
             ];
         }, []);
     }, [entryFacade]);
-    const keyValueProperties = useMemo(
-        () => fieldsToProperties(entryFacade?.fields ?? []),
-        [entryFacade]
-    );
-    const entryDomain = useMemo(
-        () => getEntryDomain(keyValueProperties) || null,
-        [keyValueProperties]
-    );
     const handleEntryDeletion = useCallback(async () => {
         setBusyState("Deleting Entry");
         setShowDeletePrompt(false);
@@ -208,10 +199,10 @@ export function EntryDetailsScreen({ navigation, route }) {
             if (field.valueType === EntryPropertyValueType.OTP) {
                 // Copy code instead of raw value
                 const otpCode = entryOTPs[field.property]?.currentCode ?? "";
-                Clipboard.setString(otpCode);
+                copySecret(otpCode);
             } else {
                 // Copy raw value
-                Clipboard.setString(field.value);
+                copySecret(field.value);
             }
             notifySuccess("Field Copied", `Copied '${field.property}' value`);
         },
@@ -258,7 +249,7 @@ export function EntryDetailsScreen({ navigation, route }) {
                             </Text>
                         </View>
                         <View>
-                            <SiteIcon domain={entryDomain} size={48} type={entryFacade?.type} />
+                            <SiteIcon size={48} type={entryFacade?.type} />
                         </View>
                     </View>
                     <Layout style={styles.fieldsLayout}>
