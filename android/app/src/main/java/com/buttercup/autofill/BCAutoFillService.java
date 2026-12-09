@@ -97,7 +97,7 @@ public class BCAutoFillService extends AutofillService {
     @Override
     public void onSaveRequest(@NonNull SaveRequest request, @NonNull SaveCallback callback) {
         Log.d(TAG, "onSaveRequest");
-        callback.onFailure("Unfortunately Buttercup does not support saving credentials yet.");
+        callback.onFailure("ButtercuPQ does not support saving credentials yet.");
     }
 
     @Override

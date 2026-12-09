@@ -20,7 +20,7 @@ async function handleURLChange(url: string) {
             notifySuccess("OTP Payload Received", "Edit an entry to save it.");
         }
     } else {
-        notifyError("Unrecognised URI", "Buttercup received an unrecognised URI request.");
+        notifyError("Unrecognised URI", "ButtercuPQ received an unrecognised URI request.");
     }
 }
 

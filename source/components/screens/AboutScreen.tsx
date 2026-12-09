@@ -64,8 +64,8 @@ export function AboutScreen({ navigation }) {
         navigation.goBack();
     };
     const BackAction = () => <TopNavigationAction icon={BackIcon} onPress={navigateBack} />;
-    const handleButtercupButtonPress = useCallback(() => {
-        Linking.openURL("https://buttercup.pw");
+    const handleProjectButtonPress = useCallback(() => {
+        Linking.openURL("https://github.com/still-coding/buttercupq-mobile");
     }, []);
     const styles = useStyleSheet(themedStyles);
     return (
@@ -85,7 +85,7 @@ export function AboutScreen({ navigation }) {
                                 />
                             </View>
                             <Text category="h4" style={styles.heading}>
-                                Buttercup
+                                ButtercuPQ
                             </Text>
                             <Text category="s1" style={styles.version}>
                                 v{version}
@@ -94,15 +94,15 @@ export function AboutScreen({ navigation }) {
                     )}
                     footer={props => (
                         <View {...props}>
-                            <Button onPress={handleButtercupButtonPress}>Buttercup Apps</Button>
+                            <Button onPress={handleProjectButtonPress}>ButtercuPQ on GitHub</Button>
                         </View>
                     )}
                     style={styles.card}
                 >
                     <Text category="p1">
-                        Buttercup Password Manager is a cross-platform application suite that
-                        provides secure vault access for storing login credentials and other secret
-                        information.
+                        ButtercuPQ is a post-quantum hardened, maintained fork of Buttercup, the
+                        free and open-source password manager by Perry Mitchell, Sallar Kaboli and
+                        contributors. It is an independent project, not affiliated with them.
                     </Text>
                     <Text category="p1" style={styles.paragraph}>
                         Use it together with the desktop app for Linux and Windows: both open the

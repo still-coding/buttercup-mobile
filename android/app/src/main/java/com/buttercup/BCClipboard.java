@@ -47,7 +47,7 @@ public class BCClipboard extends ReactContextBaseJavaModule {
                 ClipboardManager clipboard = (ClipboardManager) getReactApplicationContext()
                         .getSystemService(Context.CLIPBOARD_SERVICE);
                 cancelPendingClear(clipboard);
-                ClipData clip = ClipData.newPlainText("Buttercup", text);
+                ClipData clip = ClipData.newPlainText("ButtercuPQ", text);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     PersistableBundle extras = new PersistableBundle();
                     extras.putBoolean(EXTRA_IS_SENSITIVE, true);

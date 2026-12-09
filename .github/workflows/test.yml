@@ -47,7 +47,7 @@ jobs:
                   "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/*.apk | grep -E "DN|SHA-256"
             - uses: actions/upload-artifact@v4
               with:
-                  name: buttercup-pq-apk
+                  name: buttercupq-apk
                   path: android/app/build/outputs/apk/release/*.apk
                   if-no-files-found: error
 
@@ -60,10 +60,10 @@ jobs:
         steps:
             - uses: actions/download-artifact@v4
               with:
-                  name: buttercup-pq-apk
+                  name: buttercupq-apk
                   path: artifacts
             - name: Checksums
-              run: cd artifacts && mv app-release.apk "buttercup-pq-$GITHUB_REF_NAME.apk" && sha256sum * > SHA256SUMS && cat SHA256SUMS
+              run: cd artifacts && mv app-release.apk "buttercupq-$GITHUB_REF_NAME.apk" && sha256sum * > SHA256SUMS && cat SHA256SUMS
             # A draft: nothing is public until the release is published by hand
             - name: Create draft release
               env:
@@ -71,4 +71,4 @@ jobs:
               run: >
                   gh release create "$GITHUB_REF_NAME" artifacts/*
                   --repo "$GITHUB_REPOSITORY" --draft --title "$GITHUB_REF_NAME"
-                  --notes "Fork build (com.buttercup.pq), installs next to the official app. Verify against SHA256SUMS and the signing certificate fingerprint."
+                  --notes "ButtercuPQ build (package com.buttercup.pq): installs next to the original Buttercup app and updates earlier Buttercup PQ builds. Verify against SHA256SUMS and the signing certificate fingerprint."

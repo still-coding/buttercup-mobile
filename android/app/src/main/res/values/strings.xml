@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Buttercup PQ</string>
+    <string name="app_name">ButtercuPQ</string>
     <string name="autofill_use_title">Use %1$s</string>
-    <string name="autofill_continue_title">Continue with Buttercup</string>
+    <string name="autofill_continue_title">Continue with ButtercuPQ</string>
 </resources>

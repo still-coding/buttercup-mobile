@@ -150,7 +150,7 @@ export function HomeTopBar(props: HomeTopBarProps) {
                     <Layout style={styles.header}>
                         <Avatar shape="square" size="tiny" source={BCUP_ICON} style={styles.logo} />
                         <Text {...props} category="h5">
-                            Buttercup
+                            ButtercuPQ
                         </Text>
                     </Layout>
                 )}
