@@ -11,8 +11,8 @@ jest.mock("react-native-encrypted-storage", () => {
     const store = new Map();
     return {
         setItem: jest.fn(async (k, v) => void store.set(k, v)),
-        getItem: jest.fn(async (k) => (store.has(k) ? store.get(k) : null)),
-        removeItem: jest.fn(async (k) => void store.delete(k)),
+        getItem: jest.fn(async k => (store.has(k) ? store.get(k) : null)),
+        removeItem: jest.fn(async k => void store.delete(k)),
         clear: jest.fn(async () => store.clear())
     };
 });
@@ -25,4 +25,7 @@ jest.mock("react-native-fs", () => ({
     mkdir: jest.fn(async () => undefined),
     unlink: jest.fn(async () => undefined)
 }));
-jest.mock("react-native-safe-area-context", () => require("react-native-safe-area-context/jest/mock").default);
+jest.mock(
+    "react-native-safe-area-context",
+    () => require("react-native-safe-area-context/jest/mock").default
+);
