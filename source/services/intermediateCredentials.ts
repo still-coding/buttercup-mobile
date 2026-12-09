@@ -100,7 +100,7 @@ export async function getCredentialsForVault(
     }
     const stored = await AutoFillBridge.getEntriesForSourceID(sourceID);
     if (typeof stored?.[SEALED_KEY] !== "string") {
-        throw new Error("Open this vault in Buttercup once to set up autofill again");
+        throw new Error("Open this vault in ButtercuPQ once to set up autofill again");
     }
     await installNativeArgon2();
     const container = base64.toByteArray(stored[SEALED_KEY]);

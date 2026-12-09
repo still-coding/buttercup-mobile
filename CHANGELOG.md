@@ -1,4 +1,12 @@
-# Buttercup Mobile Changelog
+# ButtercuPQ Mobile Changelog
+
+ButtercuPQ is a post-quantum hardened, maintained fork of Buttercup Mobile. Fork releases (2.7.0-pq and later) are described on the [releases page](https://github.com/still-coding/buttercupq-mobile/releases); entries below v2.10.0-pq are the original Buttercup history.
+
+## v2.10.0-pq
+_2026-12-09_
+
+ * Renamed to **ButtercuPQ** (was "Buttercup PQ"). Same package (`com.buttercup.pq`): updates in place and keeps your vaults, biometrics and autofill settings.
+ * **Bugfix**: "Set as autofill service" opened the settings for the original Buttercup app's package instead of this one.
 
 ## v2.6.1
 _2023-12-06_

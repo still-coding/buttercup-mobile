@@ -1,6 +1,6 @@
 {
-    "name": "@buttercup/mobile",
-    "version": "2.9.0-pq",
+    "name": "buttercupq-mobile",
+    "version": "2.10.0-pq",
     "private": true,
     "scripts": {
         "android": "react-native run-android",

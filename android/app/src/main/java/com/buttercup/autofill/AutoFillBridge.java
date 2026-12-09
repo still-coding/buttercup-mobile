@@ -120,7 +120,8 @@ public class AutoFillBridge extends ReactContextBaseJavaModule {
 
             if (mAutofillManager != null) {
                 Intent intent = new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE);
-                intent.setData(Uri.parse("package:com.buttercup"));
+                // The real package (com.buttercup.pq), not the original app's
+                intent.setData(Uri.parse("package:" + getReactApplicationContext().getPackageName()));
                 requestPermissionsPromise = promise;
                 currentActivity.startActivityForResult(intent, AUTOFILL_REQ_CODE);
             } else {

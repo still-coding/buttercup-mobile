@@ -39,7 +39,7 @@
             <!-- Dropbox sign-in redirect only (PKCE code, checked against the
                  pending sign-in's state). Own scheme, so the upstream app and
                  old buttercup:// links can't receive or send it. -->
-            <intent-filter android:label="Buttercup Dropbox sign-in">
+            <intent-filter android:label="ButtercuPQ Dropbox sign-in">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -52,7 +52,7 @@
         />
         <service
             android:name=".autofill.BCAutoFillService"
-            android:label="Buttercup Autofill Service"
+            android:label="ButtercuPQ Autofill Service"
             android:permission="android.permission.BIND_AUTOFILL_SERVICE"
             android:exported="true"
         >

@@ -1,138 +1,62 @@
-# Buttercup Mobile
-> Mobile vault application for Buttercup Password Manager
+# ButtercuPQ Mobile
 
-[![Buttercup](https://cdn.rawgit.com/buttercup-pw/buttercup-assets/6582a033/badge/buttercup-slim.svg)](https://buttercup.pw) ![Tests status](https://github.com/buttercup/buttercup-mobile/actions/workflows/test.yml/badge.svg) [![Backers on Open Collective](https://opencollective.com/buttercup/backers/badge.svg)](#backers) [![Sponsors on Open Collective](https://opencollective.com/buttercup/sponsors/badge.svg)](#sponsors) [![Chat securely on Keybase](https://img.shields.io/badge/keybase-bcup-blueviolet)](https://keybase.io/team/bcup)
+**A post-quantum hardened, actively maintained fork of the [Buttercup](https://github.com/buttercup/buttercup-mobile) mobile app, for Android.**
 
-[![Get it from iTunes](https://buttercup.pw/static/img/appstore.svg)](https://itunes.apple.com/us/app/buttercup-password-manager/id1294001514) [![Get it on Google Play](https://buttercup.pw/static/img/googleplay.svg)](https://play.google.com/store/apps/details?id=com.buttercup&hl=en&utm_campaign=github&pcampaignid=badge-2017-10-31)
+[![Latest release](https://img.shields.io/github/v/release/still-coding/buttercupq-mobile?label=latest)](https://github.com/still-coding/buttercupq-mobile/releases) [![Tests](https://github.com/still-coding/buttercupq-mobile/actions/workflows/test.yml/badge.svg)](https://github.com/still-coding/buttercupq-mobile/actions/workflows/test.yml) ![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)
 
-![Vault screen](https://github.com/buttercup/buttercup-mobile/raw/master/bcup-1.png) ![Entry screen](https://github.com/buttercup/buttercup-mobile/raw/master/bcup-2.png)
+![Vault screen](bcup-1.png) ![Entry screen](bcup-2.png)
 
----
+_Screenshots of the original Buttercup app; ButtercuPQ looks the same apart from its name._
 
-⚠️ **Project Closure** ⚠️
+Part of ButtercuPQ: this Android app, the [desktop app](https://github.com/still-coding/buttercupq-desktop) for Linux and Windows, the [core library](https://github.com/still-coding/buttercupq-core) and [iocane](https://github.com/still-coding/iocane), its encryption library.
 
-The Buttercup project has come to an end, and these repositories are in transition to becoming public archives. No public-facing resources will be removed, wherever possible. Please do not create issues or PRs - they will unfortunately be ignored. Discussion can be found [here](https://github.com/buttercup/buttercup-desktop/discussions/1395), and explanation [here](https://gist.github.com/perry-mitchell/43ebfcec4d874b77a704be1d4f2262e6).
+## In honour of Buttercup
 
----
+ButtercuPQ exists because of [Buttercup](https://github.com/buttercup), the free and open-source password manager created by [Perry Mitchell](https://github.com/perry-mitchell) and [Sallar Kaboli](https://github.com/sallar) and built over many years with its contributors and backers. This app's screens, its vault model and most of its code are their work. The original project [has ended](https://gist.github.com/perry-mitchell/43ebfcec4d874b77a704be1d4f2262e6) and its repositories are archived; the name ButtercuPQ is meant as a tribute, with PQ for post-quantum.
 
-## About
-This repository holds the source for the Buttercup mobile application, which is available for the following platforms:
+ButtercuPQ is an **independent fork**. It is not affiliated with or endorsed by the original Buttercup authors. Please don't send them questions about it: open an issue [here](https://github.com/still-coding/buttercupq-mobile/issues) instead.
 
- * iOS **13+**
- * Android **13+**
+## What's different from Buttercup
 
-_Currently only phones are supported, not tablets._
+**Hardened**
 
-The mobile application allows for full integration with Buttercup archives stored on a variety of platforms. Like the other applications, this mobile application makes use of **AES 256bit encryption** with over **200k PBKDF2 password derivation iterations**.
+* **Vault format C**: opens and saves vaults upgraded on the [desktop app](https://github.com/still-coding/buttercupq-desktop) (Argon2id, XChaCha20-Poly1305, post-quantum X-Wing key slots, signed key changes). Old or forged copies of a vault are detected instead of opened, and Argon2id settings beyond what a phone can handle are refused rather than allowed to hang the app.
+* **Security audits**, with every finding fixed or documented. Dropbox tokens are sent only in request headers, vaults are hidden from screenshots, screen recording and the app-switcher preview, autofill only opens vaults with the settings you approved, and copied passwords are marked sensitive so Android doesn't show them.
+* **Smaller attack surface**: no Google Drive, WebDAV or site-icon requests; current dependencies with no deprecated or known-vulnerable packages in the app.
 
-The Buttercup for Mobile application boasts the following features:
+**Maintained**: current React Native toolchain, CI that builds and tests every change, and signed release APKs built in CI.
 
- * On-device encryption and decryption
- * Auto-hide screen when app is sent to background (like banking apps)
- * Auto-lock vaults after a certain period of inactivity
- * Add/Edit/Delete entries
- * Unlock vaults even when offline (read-only)
- * Autofilling of login forms in Safari (iOS only)
- * Password generator
- * Biometric access
+Features kept from Buttercup: on-device encryption, auto-lock, offline read-only access, adding and editing entries, a password generator, one-time codes (TOTP), biometric unlock and Android autofill.
 
-You can read about the changes and releases of the application in the [changelog](CHANGELOG.md).
+## Compatibility with Buttercup
 
-### Introduction
-This project uses **React Native** to build _native_ iOS and Android applications from a React/JavaScript codebase. The majority of the codebase is JavaScript which utilises the following platforms:
+* Opens your existing Buttercup vaults (`.bcup`, formats A and B) from Dropbox or local files, and keeps them in that format.
+* Format C vaults open only in ButtercuPQ, not in the original Buttercup apps.
+* The package is `com.buttercup.pq`, so ButtercuPQ installs **next to** the original Buttercup app instead of replacing it, and updates earlier "Buttercup PQ" builds of this fork in place.
 
- * ReactJS
- * Redux
- * React Native Router Flux
+## Install
 
-As Buttercup makes use of strong cryptography, certain encryption/decryption tasks are performed using pure native code (Objective-C/Java). Only the bare minimum required for increased performance is handled on the native side, with the rest being solely JavaScript.
+Download `buttercupq-<version>.apk` from the latest [release](https://github.com/still-coding/buttercupq-mobile/releases) and install it (allow installs from your browser or file manager when Android asks). Check the file against `SHA256SUMS` in the release first. Android only installs updates signed with the same key, so later versions update in place.
 
-## Installation
-Ensure that you're using **NodeJS 14** or newer on OSX. Android projects can be built and tested on Linux and Windows, but these platforms are _not officially supported_.
+Android phones are supported; tablets aren't tested. iOS isn't built by this fork: the `ios/` folder is left over from the original app.
 
-Before getting started, ensure you follow the [official React Native Getting Started guide](https://facebook.github.io/react-native/docs/getting-started.html) for your desired platform (iOS/Android). It is also recommended to have the react-native-cli installed:
+## Development
 
-```shell
-npm install -g react-native-cli
-```
-
-Run the following to initialise the project:
+You need Node.js 22, JDK 17 and the Android SDK (see the [React Native environment guide](https://reactnative.dev/docs/set-up-your-environment)).
 
 ```shell
 npm install
+npm test            # jest
+npm run android     # run on an emulator or a USB-connected phone
 ```
 
-Once all dependencies are installed and your target development environments are setup (Xcode for iOS and Android Studio for Android), it should be possible to begin development with virtual devices.
+A release APK is built with `cd android && ./gradlew assembleRelease`; signing reads `BCUP_KEYSTORE_FILE`, `BCUP_KEYSTORE_PASSWORD` and `BCUP_KEY_ALIAS` from the environment.
 
-**Important note about Node.js support**: Development for this project should be performed on Node version 8. Although it may work on versions 6 and newer, we will not be supporting issues raised for these versions. Similarly, we do not currently support NodeJS version 9.
+Issues and pull requests are welcome [here](https://github.com/still-coding/buttercupq-mobile/issues). Report security problems privately: see [SECURITY.md](SECURITY.md).
 
-### iOS development
-Providing Xcode is setup correctly, running the following will launch the application in an iPhone emulator:
+## Credits and licence
 
-```shell
-npm run ios
-```
+* **Buttercup** by Perry Mitchell, Sallar Kaboli and [all its contributors](https://github.com/buttercup/buttercup-mobile/graphs/contributors). Thank you.
+* **ButtercuPQ** fork, post-quantum work and maintenance: [still-coding](https://github.com/still-coding).
 
-### Android development
-Ensure that Android Studio is setup correctly and that an AVD has been created. The virtual device must be on **API level 23** or greater running **Android 6.0** or newer. You must have the AVD started before continuing with no other devices connected. To ensure you only have one device running, execute the following on the command-line:
-
-```shell
-adb devices
-```
-
-To run the application in the virtual device, run the following:
-
-```shell
-npm run android
-```
-
-#### Running on an Android device
-To run on an actual device, first terminate any AVDs that are running. Connect the phone over USB and run `adb devices` to ensure that it shows up. You can then run `npm run start:android` to launch the application on the device.
-
-The same software version restrictions apply to real devices.
-
-#### Building an APK
-To build a signed APK:
-
- 1. Close all other development resources for the project.
- 2. Run `npm run build:android` to first build the project.
- 3. In Android Studio, choose _Build > Generate Signed APK_.
- 4. Build a release APK by following the instructions in the GUI.
-
-#### Publishing error: duplicate resources
-
-If you encounter a publishing error when generating a signed APK, follow [these instructions](https://stackoverflow.com/questions/52632950/react-native-0-57-1-android-duplicate-resources#answer-55245362).
-
-## Contributing
-
-We love contributions - anything from new features and bug fixes to suggestions and questions. Please follow our [contribution guide](https://github.com/buttercup/dossier/blob/master/CONTRIBUTING.md).
-
-### Development
-
-Please keep in-line with the code style of each file, regardless of what tests are run (linting etc.). When creating new files their format is expected to closely resemble that of other existing source files.
-
-### Contributors
-
-This project exists thanks to all the people who contribute. [[Contribute]](https://github.com/buttercup/dossier/blob/master/CONTRIBUTING.md).
-<a href="graphs/contributors"><img src="https://opencollective.com/buttercup/contributors.svg?width=890" /></a>
-
-#### Backers
-
-Thank you to all our backers! 🙏 [[Become a backer](https://opencollective.com/buttercup#backer)]
-
-<a href="https://opencollective.com/buttercup#backers" target="_blank"><img src="https://opencollective.com/buttercup/backers.svg?width=890"></a>
-
-#### Sponsors
-
-Support this project by becoming a sponsor. Your logo will show up here with a link to your website. [[Become a sponsor](https://opencollective.com/buttercup#sponsor)]
-
-<a href="https://opencollective.com/buttercup/sponsor/0/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/0/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/1/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/1/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/2/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/2/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/3/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/3/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/4/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/4/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/5/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/5/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/6/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/6/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/7/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/7/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/8/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/8/avatar.svg"></a>
-<a href="https://opencollective.com/buttercup/sponsor/9/website" target="_blank"><img src="https://opencollective.com/buttercup/sponsor/9/avatar.svg"></a>
+Licensed under the [GNU GPL v3](LICENSE), like the original.
