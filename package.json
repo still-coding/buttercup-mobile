@@ -103,7 +103,8 @@
     "jest": {
         "preset": "react-native",
         "setupFiles": [
-            "./node_modules/react-native-gesture-handler/jestSetup.js"
+            "./node_modules/react-native-gesture-handler/jestSetup.js",
+            "<rootDir>/jest.setup.js"
         ],
         "moduleFileExtensions": [
             "ts",
@@ -117,7 +118,7 @@
             "^buttercup$": "<rootDir>/node_modules/buttercup/dist/web/index.js"
         },
         "transformIgnorePatterns": [
-            "node_modules/(?!((jest-)?react-native|@react-native(-community)?|buttercup)/)"
+            "node_modules/(?!((jest-)?react-native[^/]*|@react-native[^/]*|@react-navigation|@ui-kitten|@eva-design|react-obstate|@buttercup|buttercup)/)"
         ]
     },
     "overrides": {

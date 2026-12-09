@@ -12,8 +12,10 @@ export const DROPBOX_APP_KEY = "kmempefq846k0u3";
 const REDIRECT_URI = "buttercuppq://auth/dropbox";
 const PENDING_LIFETIME = 10 * 60 * 1000;
 
+// No compat mode: it puts the access token in the URL query (second re-check,
+// S2). It only exists to avoid browser CORS preflights; React Native's fetch
+// has no CORS, so the token goes in the Authorization header.
 export const DROPBOX_CLIENT_CONFIG: DropboxClientConfig = {
-    compat: true,
     headers: {
         "Cache-Control": "no-cache, no-store, max-age=0"
     }
