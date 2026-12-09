@@ -118,7 +118,7 @@
             "^buttercup$": "<rootDir>/node_modules/buttercup/dist/web/index.js"
         },
         "transformIgnorePatterns": [
-            "node_modules/(?!((jest-)?react-native[^/]*|@react-native[^/]*|@react-navigation|@ui-kitten|@eva-design|react-obstate|@buttercup|buttercup)/)"
+            "node_modules/(?!((jest-)?react-native[^/]*|@react-native[^/]*|@react-navigation|@ui-kitten|@eva-design|react-obstate|obstate|@buttercup|layerr|buttercup)/)"
         ]
     },
     "overrides": {
