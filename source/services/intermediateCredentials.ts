@@ -103,11 +103,22 @@ export async function getCredentialsForVault(
         throw new Error("Open this vault in Buttercup once to set up autofill again");
     }
     await installNativeArgon2();
+    const container = base64.toByteArray(stored[SEALED_KEY]);
+    // A vault above the device limit that the user accepted when unlocking it
+    // here was sealed with those parameters, which this app recorded: accept
+    // exactly them. Anything else above the limit is refused, as before.
+    const { kdf } = v3.inspectContainer(container);
+    const recorded = vault.kdf;
+    const accepted =
+        recorded && recorded.m === kdf.m && recorded.t === kdf.t && recorded.p === kdf.p;
     // Wrong password: iocane reports WRONG_CREDENTIALS
     const opened = await v3.openContainer(
-        base64.toByteArray(stored[SEALED_KEY]),
+        container,
         { type: "password", password },
-        { maxKdf: v3.DEVICE_KDF_LIMITS.mobile, expectedContentType: AUTOFILL_CONTENT_TYPE }
+        {
+            maxKdf: accepted ? kdf : v3.DEVICE_KDF_LIMITS.mobile,
+            expectedContentType: AUTOFILL_CONTENT_TYPE
+        }
     );
     const entries: StoredAutofillEntries = JSON.parse(new TextDecoder().decode(opened.plaintext));
     return Object.values(entries);
@@ -207,6 +218,7 @@ async function storeCredentialsForVault(source: VaultSource): Promise<void> {
     await AutoFillBridge.updateEntriesForSourceID(source.id, {
         [SEALED_KEY]: base64.fromByteArray(data)
     });
+    const { kdf } = v3.inspectContainer(data);
     // Store vault
     const sources = await getStoredIntermediateVaults();
     const existingSourceInd = sources.findIndex(src => src.id === source.id);
@@ -217,7 +229,8 @@ async function storeCredentialsForVault(source: VaultSource): Promise<void> {
     sources.unshift({
         id: source.id,
         name: source.name,
-        type: source.type
+        type: source.type,
+        kdf
     });
     await getSecureStorage().setItem(SOURCE_STORAGE_KEY, sources);
 }

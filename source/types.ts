@@ -38,6 +38,8 @@ export interface IntermediateVault {
     name: string;
     type: string;
     authToken?: string;
+    /** Argon2id parameters of the sealed entries, recorded when this app sealed them */
+    kdf?: { m: number; t: number; p: number };
 }
 
 export interface OTPCode extends OTP {
