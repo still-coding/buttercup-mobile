@@ -6,7 +6,6 @@ import {
     EntryID,
     EntryPropertyValueType,
     GroupID,
-    TextDatasource,
     Vault,
     VaultManager,
     VaultSource,
@@ -245,13 +244,6 @@ function filenameToVaultName(filename: string): string {
 
 export function getAllSourceIDs(): Array<VaultSourceID> {
     return getVaultManager().sources.map(source => source.id);
-}
-
-export async function getEmptyVault(password: string): Promise<string> {
-    const creds = Credentials.fromPassword(password);
-    const vault = Vault.createWithDefaults();
-    const tds = new TextDatasource(Credentials.fromPassword(password));
-    return tds.save(vault.format.getHistory(), creds);
 }
 
 export function getEntryFacade(sourceID: VaultSourceID, entryID: EntryID): EntryFacade {

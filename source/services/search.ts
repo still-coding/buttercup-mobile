@@ -6,13 +6,7 @@ interface SearchCache {
     [sourceID: string]: VaultEntrySearch;
 }
 
-let __primarySearch: VaultEntrySearch = null;
 const __searchCache: SearchCache = {};
-
-export async function searchAllVaults(term: string): Promise<Array<SearchResult>> {
-    if (!__primarySearch) return [];
-    return __primarySearch.searchByTerm(term);
-}
 
 export async function searchSingleVault(
     sourceID: VaultSourceID,
@@ -39,11 +33,9 @@ export async function updateSearchCaches(unlockedSources: Array<VaultSource>) {
     for (const source of unlockedSources) {
         __searchCache[source.id] = __searchCache[source.id] || new VaultEntrySearch([source.vault]);
     }
-    __primarySearch = new VaultEntrySearch(unlockedSources.map(source => source.vault));
-    await Promise.all([
-        __primarySearch.prepare(),
-        ...Object.keys(__searchCache).map(async sourceID => {
+    await Promise.all(
+        Object.keys(__searchCache).map(async sourceID => {
             await __searchCache[sourceID].prepare();
         })
-    ]);
+    );
 }

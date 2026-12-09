@@ -7,8 +7,7 @@ import {
     Vault,
     VaultSourceID,
     createEntryFacade,
-    GroupID,
-    EntryType
+    GroupID
 } from "buttercup";
 import { useBiometricsEnabledForSource } from "./biometrics";
 import {
@@ -70,23 +69,6 @@ function sortItems(items: Array<VaultContentsItem>): Array<VaultContentsItem> {
         if (b.title > a.title) return -1;
         return 0;
     });
-}
-
-export function useEntries(sourceID: VaultSourceID): Array<Entry> {
-    const source = useMemo(() => getVaultSource(sourceID), [sourceID]);
-    const [entries, setEntries] = useState<Array<Entry>>([]);
-    const updateContents = useCallback(() => {
-        setEntries(source.vault.getAllEntries());
-    }, [source]);
-    useEffect(() => {
-        if (!source) return;
-        updateContents();
-        source.on("updated", updateContents);
-        return () => {
-            source.off("updated", updateContents);
-        };
-    }, [source, updateContents]);
-    return entries;
 }
 
 export function useEntryFacade(sourceID: VaultSourceID, entryID: EntryID): EntryFacade {
@@ -170,15 +152,6 @@ export function useVaultStatistics(sourceID: VaultSourceID): VaultStatistics {
         numGroups,
         offlineAvailable
     };
-}
-
-export function useVaultWalletEntries(sourceID: VaultSourceID): Array<Entry> {
-    const entries = useEntries(sourceID);
-    const walletEntries = useMemo(
-        () => entries.filter(entry => [EntryType.CreditCard].includes(entry.getType())),
-        [entries]
-    );
-    return walletEntries;
 }
 
 export function useVaults(vaultsOveride?: Array<VaultDetails>): Array<VaultDetails> {
