@@ -52,6 +52,15 @@ npm run android     # run on an emulator or a USB-connected phone
 
 A release APK is built with `cd android && ./gradlew assembleRelease`; signing reads `BCUP_KEYSTORE_FILE`, `BCUP_KEYSTORE_PASSWORD` and `BCUP_KEY_ALIAS` from the environment.
 
+Gradle checks every downloaded Maven artifact against `android/gradle/verification-metadata.xml` (SHA-256 or a trusted PGP key, keys in `verification-keyring.keys`). After changing a native dependency, regenerate both files and review the diff:
+
+```
+cd android && ./gradlew --write-verification-metadata pgp,sha256 --export-keys \
+    :app:testDebugUnitTest :app:assembleRelease :app:assembleDebug -Pbcup.unsigned
+```
+
+Then put `<key-servers enabled="false"/>` back under `<configuration>` if the regeneration dropped it.
+
 Issues and pull requests are welcome [here](https://github.com/still-coding/buttercupq-mobile/issues). Report security problems privately: see [SECURITY.md](SECURITY.md).
 
 ## Credits and licence
