@@ -4,11 +4,8 @@
     "private": true,
     "scripts": {
         "android": "react-native run-android",
-        "build:ios": "react-native bundle --entry-file='index.js' --bundle-output='./ios/main.jsbundle' --dev=false --platform='ios'",
         "format": "prettier --write \"{{source,test}/**/*.{js,ts,jsx,tsx},*.{js,ts,jsx,tsx}}\"",
-        "ios": "react-native run-ios --simulator=\"iPhone Xs\"",
         "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
-        "pods:install": "cd ios && USE_FABRIC=0 RCT_NEW_ARCH_ENABLED=0 pod install --repo-update && cd -",
         "start:nocache": "react-native start --reset-cache",
         "start": "react-native start",
         "test": "jest"
