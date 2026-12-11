@@ -86,6 +86,10 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 145
         versionName "2.10.0-pq"
+        // Package only the ABIs we build for (prebuilt React Native/Hermes libraries ship all four)
+        ndk {
+            abiFilters(*project.property("reactNativeArchitectures").split(","))
+        }
     }
     signingConfigs {
         debug {
