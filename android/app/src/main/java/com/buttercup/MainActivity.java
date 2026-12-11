@@ -6,16 +6,10 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactActivityDelegate;
 
 import com.rnfs.RNFSPackage;
-import org.spongycastle.jce.provider.BouncyCastleProvider;
-import java.security.Security;
 import android.os.Bundle;
 import android.view.WindowManager;
 
 public class MainActivity extends ReactActivity {
-
-    static {
-        Security.insertProviderAt(new BouncyCastleProvider(), 1);
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

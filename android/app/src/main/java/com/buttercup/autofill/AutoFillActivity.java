@@ -13,8 +13,6 @@ import com.facebook.react.shell.MainReactPackage;
 import com.facebook.react.PackageList;
 import com.facebook.soloader.SoLoader;
 
-import org.spongycastle.jce.provider.BouncyCastleProvider;
-import java.security.Security;
 import java.util.Arrays;
 import java.util.List;
 
@@ -24,10 +22,6 @@ import com.buttercup.CryptoPackage;
 public class AutoFillActivity extends ReactActivity {
     private static final String TAG = "AutoFillActivity";
     private ReactNativeHost mReactNativeHost;
-
-    static {
-        Security.insertProviderAt(new BouncyCastleProvider(), 1);
-    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {

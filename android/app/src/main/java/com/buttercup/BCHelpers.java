@@ -1,6 +1,6 @@
 package com.buttercup;
 
-import org.spongycastle.util.encoders.Base64;
+import org.bouncycastle.util.encoders.Base64;
 
 /**
  * Created by perry on 11/10/17.
