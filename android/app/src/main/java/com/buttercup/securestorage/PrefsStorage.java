@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Map;
 
 import com.buttercup.securestorage.cipherstorage.CipherStorage.EncryptionResult;
-import com.buttercup.securestorage.cipherstorage.CipherStorageFacebookConceal;
 
 /**
  * Taken from https://github.com/oyyq99999/react-native-secure-storage
@@ -59,10 +58,9 @@ public class PrefsStorage {
         String cipherStorageName = split[0];
         byte[] valueBytes = getBytesForValue(split[1]);
 
-        if (cipherStorageName == null || cipherStorageName.isEmpty()) {
-            // If the CipherStorage name is not found, we assume it is because the entry was written by an older version of this library. The older version used Facebook Conceal, so we default to that.
-            cipherStorageName = CipherStorageFacebookConceal.CIPHER_STORAGE_NAME;
-        }
+        // The name is informational: entries are always opened with the
+        // Keystore AES cipher (Facebook Conceal, used by much older versions,
+        // was never read back by this app and is gone)
         return new ResultSet(cipherStorageName, valueBytes);
     }
 
