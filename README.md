@@ -38,7 +38,7 @@ Features kept from Buttercup: on-device encryption, auto-lock, offline read-only
 
 Download `buttercupq-<version>.apk` from the latest [release](https://github.com/still-coding/buttercupq-mobile/releases) and install it (allow installs from your browser or file manager when Android asks). Check the file against `SHA256SUMS` in the release first. Android only installs updates signed with the same key, so later versions update in place.
 
-Android phones are supported; tablets aren't tested. iOS isn't built by this fork: the `ios/` folder is left over from the original app.
+Android phones are supported; tablets aren't tested. iOS isn't supported by this fork (the original app's iOS project was removed).
 
 ## Development
 
