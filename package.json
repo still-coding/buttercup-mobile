@@ -1,6 +1,6 @@
 {
     "name": "buttercupq-mobile",
-    "version": "2.11.0-pq",
+    "version": "2.11.1-pq",
     "private": true,
     "scripts": {
         "android": "react-native run-android",
@@ -27,7 +27,7 @@
         "array-buffer-to-hex": "^1.0.0",
         "assert": "^2.0.0",
         "buffer": "^4.9.2",
-        "buttercup": "npm:@still-coding/buttercupq@^9.0.1",
+        "buttercup": "npm:@still-coding/buttercupq@^9.0.2",
         "console-browserify": "^1.2.0",
         "eventemitter3": "^4.0.7",
         "events": "^3.3.0",
@@ -120,7 +120,7 @@
         "@react-native/codegen": {
             "jscodeshift": "17.3.0"
         },
-        "buttercup": "npm:@still-coding/buttercupq@^9.0.1",
+        "buttercup": "npm:@still-coding/buttercupq@^9.0.2",
         "css-select": "7.0.0",
         "css-what": "8.1.0",
         "fast-xml-parser": "5.12.1",

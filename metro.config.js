@@ -29,17 +29,6 @@ module.exports = mergeConfig(defaultConfig, {
             path: require.resolve("path-browserify"),
             stream: require.resolve("stream-browserify")
         },
-        sourceExts: ["jsx", "js", "ts", "tsx", "svg", "cjs", "json"],
-        // Buttercup core's package "exports" only offers "browser" and "default"
-        // (Node) builds; React Native needs the web build (as Jest maps it)
-        resolveRequest: (context, moduleName, platform) => {
-            if (moduleName === "buttercup") {
-                return {
-                    type: "sourceFile",
-                    filePath: require.resolve("buttercup/web")
-                };
-            }
-            return context.resolveRequest(context, moduleName, platform);
-        }
+        sourceExts: ["jsx", "js", "ts", "tsx", "svg", "cjs", "json"]
     }
 });
