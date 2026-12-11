@@ -24,36 +24,69 @@ jobs:
             - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
             # Caches Gradle and its dependencies; only master runs write the cache
             - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
-            - name: Java unit tests (incl. Argon2id known answers) and APK build
+            # No secrets in this job: it runs all build code (npm and Gradle
+            # dependencies). Signing happens in the "sign" job below
+            # (security review 2026-12-11, finding 2).
+            - name: Java unit tests (incl. Argon2id known answers) and unsigned APK build
+              run: cd android && ./gradlew :app:testDebugUnitTest :app:assembleRelease -Pbcup.unsigned
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: buttercupq-apk-unsigned
+                  path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+                  if-no-files-found: error
+
+    # Signs the APK built above. Runs only for master and v* tags, in the
+    # protected "release" environment, and runs no project code: no checkout,
+    # no npm, no Gradle, only the Android SDK's zipalign and apksigner.
+    sign:
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+        needs: android
+        runs-on: ubuntu-latest
+        environment: release
+        permissions: {}
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: buttercupq-apk-unsigned
+                  path: unsigned
+            - name: Sign APK
               env:
                   KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
                   BCUP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
                   BCUP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+                  # Release certificate (CN=Buttercup PQ (still-coding fork))
+                  EXPECTED_CERT_SHA256: 5d2e09fecd3675c556506e26b21c4c71bb71b6b83768758afc289608aca7e8f3
               run: |
-                  if [ -n "$KEYSTORE_B64" ]; then
-                      echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
-                      export BCUP_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
-                  elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-                      # A debug-signed release could never be updated by a release-signed one
-                      echo "::error::No release key: refusing to build a tagged release"
+                  set -euo pipefail
+                  if [ -z "$KEYSTORE_B64" ]; then
+                      echo "::error::No release key in the release environment"
                       exit 1
-                  else
-                      echo "::warning::No release key: APK is signed with the public debug key (testing only)"
                   fi
-                  cd android && ./gradlew :app:testDebugUnitTest :app:assembleRelease
-            - name: Show APK signer
-              run: |
-                  APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
-                  "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/*.apk | grep -E "DN|SHA-256"
+                  BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+                  umask 077
+                  echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+                  mkdir -p signed
+                  # 4-byte alignment, and 16 KB pages for uncompressed native libraries
+                  "$BT/zipalign" -f -P 16 4 unsigned/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+                  "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-type pkcs12 \
+                      --ks-key-alias "$BCUP_KEY_ALIAS" \
+                      --ks-pass env:BCUP_KEYSTORE_PASSWORD --key-pass env:BCUP_KEYSTORE_PASSWORD \
+                      --out signed/app-release.apk "$RUNNER_TEMP/aligned.apk"
+                  rm -f "$RUNNER_TEMP/release.p12"
+                  "$BT/apksigner" verify --print-certs signed/app-release.apk | tee "$RUNNER_TEMP/certs.txt" | grep -E "DN|SHA-256"
+                  if ! grep -q "certificate SHA-256 digest: $EXPECTED_CERT_SHA256" "$RUNNER_TEMP/certs.txt"; then
+                      echo "::error::APK is not signed with the release certificate"
+                      exit 1
+                  fi
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: buttercupq-apk
-                  path: android/app/build/outputs/apk/release/*.apk
+                  path: signed/app-release.apk
                   if-no-files-found: error
 
     draft-release:
         if: startsWith(github.ref, 'refs/tags/v')
-        needs: android
+        needs: sign
         runs-on: ubuntu-latest
         permissions:
             contents: write

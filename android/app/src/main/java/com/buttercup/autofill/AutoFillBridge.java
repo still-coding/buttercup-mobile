@@ -253,8 +253,12 @@ public class AutoFillBridge extends ReactContextBaseJavaModule {
             // Get the auth intent that came from the AutoFill service and re-parse the assist structre
             Intent autoIntent = getCurrentActivity().getIntent();
             AssistStructure structure = autoIntent.getParcelableExtra(EXTRA_ASSIST_STRUCTURE);
-            // Parse the structure into fillable view IDs
-            StructureParser.Result parseResult = new StructureParser(structure).parse();
+            // Parse the structure into fillable view IDs: the same trust
+            // decision as the service made (security review 2026-12-11, finding 1)
+            StructureParser.Result parseResult = AutofillTrust.decide(
+                    getReactApplicationContext(),
+                    new StructureParser(structure).parse()
+            ).fields;
 
             // Fill out the remote views with the selected credential
             RemoteViews remoteView = new RemoteViews(getCurrentActivity().getPackageName(), R.layout.autofill_list_item);

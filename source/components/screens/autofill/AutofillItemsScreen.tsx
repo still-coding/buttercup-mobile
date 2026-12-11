@@ -6,6 +6,7 @@ import {
     List,
     ListItem,
     Spinner,
+    Text,
     TopNavigation,
     TopNavigationAction
 } from "@ui-kitten/components";
@@ -13,8 +14,7 @@ import { useSingleState } from "react-obstate";
 import { SearchBar } from "../search/SearchBar";
 import { AutofillContext } from "../../../contexts/autofill";
 import { AutoFillBridge } from "../../../services/autofillBridge";
-import { VAULT } from "../../../state/vault";
-import { AUTOFILL } from "../../../state/autofill";
+import { AUTOFILL, clearAutofillState } from "../../../state/autofill";
 import { domainsMatch, extractDomain } from "../../../library/url";
 import { IntermediateEntry } from "../../../types";
 
@@ -41,6 +41,10 @@ const styles = StyleSheet.create({
         marginVertical: 4
     },
     listContainer: {},
+    requester: {
+        paddingHorizontal: 12,
+        paddingVertical: 8
+    },
     spinnerContainer: {
         flexGrow: 0,
         flexShrink: 1,
@@ -90,7 +94,7 @@ function renderItem(info) {
                     item.sourceItem.username,
                     item.sourceItem.password,
                     ""
-                );
+                ).finally(() => clearAutofillState());
             }}
         />
     );
@@ -111,12 +115,12 @@ function termMatchEntries(
 }
 
 export function AutofillItemsScreen({ navigation }) {
-    const [currentSource] = useSingleState(VAULT, "currentSource");
+    const [currentSource] = useSingleState(AUTOFILL, "currentSource");
     const [autofillEntries] = useSingleState(AUTOFILL, "entries");
-    const loginItems = autofillEntries[currentSource] as Array<IntermediateEntry>;
+    const loginItems = (autofillEntries[currentSource] || []) as Array<IntermediateEntry>;
     const [searchTerm, setSearchTerm] = useState("");
     const [nextTerm, setNextTerm] = useState("");
-    const { autofillURLs } = useContext(AutofillContext);
+    const { autofillURLs, requestingApp } = useContext(AutofillContext);
     const autofillDomains = useMemo(
         () => autofillURLs.map(url => extractDomain(url)),
         [autofillURLs]
@@ -130,7 +134,7 @@ export function AutofillItemsScreen({ navigation }) {
         navigation.goBack();
     }, [navigation]);
     const cancelAutoFill = useCallback(() => {
-        AutoFillBridge.cancelAutoFill();
+        AutoFillBridge.cancelAutoFill().finally(() => clearAutofillState());
     }, []);
     const BackAction = () => <TopNavigationAction icon={BackIcon} onPress={navigateBack} />;
     const CancelAction = () => <TopNavigationAction icon={CancelIcon} onPress={cancelAutoFill} />;
@@ -142,6 +146,13 @@ export function AutofillItemsScreen({ navigation }) {
                 accessoryLeft={BackAction}
                 accessoryRight={CancelAction}
             />
+            <Layout level="2" style={styles.requester}>
+                <Text category="c1">
+                    {autofillDomains.length > 0
+                        ? `${requestingApp || "A browser"} asks for ${autofillDomains[0]}`
+                        : `${requestingApp || "An app"} asks for a login. It is not a known browser, so no site is matched: search for the login it should get.`}
+                </Text>
+            </Layout>
             <SearchBar onTermChange={setNextTerm} onTermUpdate={setSearchTerm} />
             {searchTerm !== nextTerm && (
                 <Layout level="2" style={styles.spinnerContainer}>

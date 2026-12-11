@@ -120,7 +120,10 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig System.getenv("BCUP_KEYSTORE_FILE") ? signingConfigs.release : signingConfigs.debug
+            // CI builds unsigned (-Pbcup.unsigned) and signs in a separate job that
+            // runs no build code (security review 2026-12-11, finding 2)
+            signingConfig project.hasProperty("bcup.unsigned") ? null
+                    : (System.getenv("BCUP_KEYSTORE_FILE") ? signingConfigs.release : signingConfigs.debug)
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             manifestPlaceholders = [usesCleartextTraffic:"false"]

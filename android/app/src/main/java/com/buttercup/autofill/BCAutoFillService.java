@@ -44,7 +44,11 @@ public class BCAutoFillService extends AutofillService {
         AssistStructure structure = context.get(context.size() - 1).getStructure();
 
         // Parse the structure into fillable view IDs
-        StructureParser.Result parseResult = new StructureParser(structure).parse();
+        StructureParser.Result parsed = new StructureParser(structure).parse();
+        // Security review 2026-12-11, finding 1: trust the web domain only
+        // from a known browser, and fill only that domain's fields
+        AutofillTrust.Decision decision = AutofillTrust.decide(this, parsed);
+        StructureParser.Result parseResult = decision.fields;
 
         // Add a dataset to the response
         FillResponse.Builder fillResponseBuilder = new FillResponse.Builder();
@@ -53,7 +57,7 @@ public class BCAutoFillService extends AutofillService {
             // Audit 2026-12-08, finding 2: no logins are offered before the
             // user unlocks. The only suggestion opens Buttercup, which asks
             // for the vault password (or fingerprint) and then fills.
-            if (parseResult.email.isEmpty() && parseResult.username.isEmpty() && parseResult.password.isEmpty()) {
+            if (parseResult.isEmpty()) {
                 callback.onSuccess(null);
                 return;
             }
@@ -66,9 +70,12 @@ public class BCAutoFillService extends AutofillService {
             // Create the sender intent so that we can start the Buttercup app and let the user choose a credential
             Intent authIntent = new Intent(this, AutoFillActivity.class);
 
-            // Add the domain names to the intent for Search to work in the app
-            String[] serviceIdentifiers = new String[parseResult.webDomain.size()];
-            authIntent.putExtra("serviceIdentifiers", parseResult.webDomain.toArray(serviceIdentifiers));
+            // The site to match logins against: only a trusted browser's
+            String[] serviceIdentifiers = decision.trustedDomain != null
+                    ? new String[]{decision.trustedDomain}
+                    : new String[0];
+            authIntent.putExtra("serviceIdentifiers", serviceIdentifiers);
+            authIntent.putExtra("requestingApp", decision.appLabel);
             IntentSender intentSender = PendingIntent.getActivity(
                     this,
                     1001,

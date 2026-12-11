@@ -13,8 +13,7 @@ import { VaultSourceID, VaultSourceStatus } from "buttercup";
 import { VaultMenu } from "../../menus/VaultMenu";
 import { getCredentialsForVault, getStoredVaults } from "../../../services/intermediateCredentials";
 import { AutoFillBridge } from "../../../services/autofillBridge";
-import { VAULT } from "../../../state/vault";
-import { AUTOFILL } from "../../../state/autofill";
+import { AUTOFILL, clearAutofillState } from "../../../state/autofill";
 import { VaultDetails } from "../../../types";
 import BCUP_ICON from "../../../../resources/images/bcup-256.png";
 
@@ -38,7 +37,7 @@ export function AutofillHomeScreen({ navigation }) {
     const [unlockedVaults, setUnlockedVaults] = useState<Array<VaultSourceID>>([]);
     const handleVaultOpen = useCallback(
         (sourceID: VaultSourceID) => {
-            VAULT.currentSource = sourceID;
+            AUTOFILL.currentSource = sourceID;
             navigation.navigate("Items");
         },
         [navigation]
@@ -50,14 +49,14 @@ export function AutofillHomeScreen({ navigation }) {
                 ...AUTOFILL.entries,
                 [sourceID]: credentials
             };
-            VAULT.currentSource = sourceID;
+            AUTOFILL.currentSource = sourceID;
             setUnlockedVaults([...unlockedVaults, sourceID]);
             navigation.navigate("Items");
         },
         [navigation, unlockedVaults]
     );
     const cancelAutoFill = useCallback(() => {
-        AutoFillBridge.cancelAutoFill();
+        AutoFillBridge.cancelAutoFill().finally(() => clearAutofillState());
     }, []);
     useEffect(() => {
         let mounted = true;
