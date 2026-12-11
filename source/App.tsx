@@ -14,6 +14,7 @@ import { VAULT } from "./state/vault";
 interface AppProps {
     isContextAutoFill?: number;
     serviceIdentifiers?: Array<string>;
+    requestingApp?: string;
 }
 
 function _App(props: AppProps = {}) {
@@ -38,6 +39,7 @@ function _App(props: AppProps = {}) {
             <VaultProvider sourceID={currentSource}>
                 <AutofillProvider
                     autofillURLs={props.serviceIdentifiers || []}
+                    requestingApp={props.requestingApp || null}
                     isAutofill={isAutofill}
                 >
                     {(isAutofill && <AutofillApp />) || <StandardApp />}

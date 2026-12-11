@@ -35,6 +35,7 @@ import "../library/datasource/MobileLocalFileDatasource";
 import { LocalFileSystemInterface } from "../library/datasource/LocalFileInterface";
 import { ERR_GOOGLE_DRIVE_UNSUPPORTED, ERR_WEBDAV_UNSUPPORTED } from "../symbols";
 import { DatasourceConfig, OTP, VaultChooserItem, VaultDetails } from "../types";
+import { clearAutofillState } from "../state/autofill";
 
 const __watchedVaultSources: Array<VaultSourceID> = [];
 let __mgr: VaultManager = null;
@@ -322,6 +323,7 @@ export async function lockVault(sourceID: VaultSourceID): Promise<void> {
         await source.lock();
     }
     setSourceAutofillPassword(sourceID, null);
+    clearAutofillState(sourceID);
 }
 
 function onVaultSourceUnlocked(source: VaultSource) {

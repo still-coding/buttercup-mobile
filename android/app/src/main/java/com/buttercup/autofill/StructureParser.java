@@ -11,7 +11,10 @@ import android.view.autofill.AutofillId;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Parse AssistStructure and guess username and password fields.
@@ -29,15 +32,27 @@ class StructureParser {
 
     Result parse() {
         result = new Result();
+        if (structure.getActivityComponent() != null) {
+            result.packageName = structure.getActivityComponent().getPackageName();
+        }
         for (int i=0; i<structure.getWindowNodeCount(); ++i) {
             AssistStructure.WindowNode windowNode = structure.getWindowNodeAt(i);
             result.title.add(windowNode.getTitle());
-            parseViewNode(windowNode.getRootViewNode());
+            parseViewNode(windowNode.getRootViewNode(), null);
         }
         return result;
     }
 
-    private void parseViewNode(AssistStructure.ViewNode node) {
+    private void parseViewNode(AssistStructure.ViewNode node, @Nullable String parentDomain) {
+        // A field belongs to the web domain of its nearest node that declares
+        // one (an iframe declares its own)
+        String domain = node.getWebDomain() != null ? node.getWebDomain() : parentDomain;
+        if (node.isFocused() && result.focusedDomain == null) {
+            result.focusedDomain = domain;
+            result.hasFocus = true;
+        }
+        int before = result.username.size() + result.email.size() + result.password.size();
+
         String[] hints = node.getAutofillHints();
 
         if (hints == null) {
@@ -72,14 +87,18 @@ class StructureParser {
             }
         }
 
+        if (result.username.size() + result.email.size() + result.password.size() > before) {
+            result.fieldDomain.put(node.getAutofillId(), domain);
+        }
+
         // Finally look for domain names
         String webDomain = node.getWebDomain();
-        if (webDomain != null) {
+        if (webDomain != null && !result.webDomain.contains(webDomain)) {
             result.webDomain.add(webDomain);
         }
 
         for (int i=0; i<node.getChildCount(); ++i) {
-            parseViewNode(node.getChildAt(i));
+            parseViewNode(node.getChildAt(i), domain);
         }
 
     }
@@ -109,6 +128,13 @@ class StructureParser {
         final List<AutofillId> username;
         final List<AutofillId> email;
         final List<AutofillId> password;
+        /** Web domain of each fillable field (null outside web content) */
+        final Map<AutofillId, String> fieldDomain = new HashMap<>();
+        /** App that asked for autofill */
+        @Nullable String packageName;
+        /** Web domain of the focused field */
+        @Nullable String focusedDomain;
+        boolean hasFocus = false;
 
         private Result() {
             title = new ArrayList<>();
@@ -116,6 +142,34 @@ class StructureParser {
             username = new ArrayList<>();
             email = new ArrayList<>();
             password = new ArrayList<>();
+        }
+
+        /** The web domain the request is for: the focused field's, else the first password field's */
+        @Nullable
+        String requestDomain() {
+            if (hasFocus) return focusedDomain;
+            if (!password.isEmpty()) return fieldDomain.get(password.get(0));
+            AutofillId[] all = getAllAutoFillIds();
+            return all.length > 0 ? fieldDomain.get(all[0]) : null;
+        }
+
+        /** Only the fields of one web domain (null: fields outside web content) */
+        Result onlyDomain(@Nullable String domain) {
+            Result scoped = new Result();
+            scoped.packageName = packageName;
+            scoped.focusedDomain = focusedDomain;
+            scoped.hasFocus = hasFocus;
+            scoped.title.addAll(title);
+            if (domain != null) scoped.webDomain.add(domain);
+            for (AutofillId id : username) if (Objects.equals(fieldDomain.get(id), domain)) scoped.username.add(id);
+            for (AutofillId id : email) if (Objects.equals(fieldDomain.get(id), domain)) scoped.email.add(id);
+            for (AutofillId id : password) if (Objects.equals(fieldDomain.get(id), domain)) scoped.password.add(id);
+            for (AutofillId id : scoped.getAllAutoFillIds()) scoped.fieldDomain.put(id, domain);
+            return scoped;
+        }
+
+        boolean isEmpty() {
+            return username.isEmpty() && email.isEmpty() && password.isEmpty();
         }
 
         public AutofillId[] getAllAutoFillIds() {

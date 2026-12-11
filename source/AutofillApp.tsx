@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { StatusBar, useColorScheme } from "react-native";
 import * as eva from "@eva-design/eva";
 import { EvaIconsPack } from "@ui-kitten/eva-icons";
@@ -8,9 +8,12 @@ import { AppNavigator } from "./components/navigation/autofill/AutofillHomeNavig
 import { BusyStatus } from "./components/notifications/BusyStatus";
 import { Toaster } from "./components/notifications/Toaster";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { registerAutofillSurface } from "./state/autofill";
 
 export function AutofillApp() {
     const isDarkMode = useColorScheme() === "dark";
+    // Drops the decrypted autofill entries when the autofill screen closes
+    useEffect(() => registerAutofillSurface(), []);
     return (
         <ApplicationProvider {...eva} theme={isDarkMode ? eva.dark : eva.light}>
             <ErrorBoundary>

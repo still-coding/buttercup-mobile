@@ -42,6 +42,7 @@ public class AutoFillActivity extends ReactActivity {
                 Bundle bundle = new Bundle();
                 bundle.putBoolean("isContextAutoFill", true);
                 bundle.putStringArray("serviceIdentifiers", serviceIdentifiers);
+                bundle.putString("requestingApp", intent.getStringExtra("requestingApp"));
                 return bundle;
             }
         };
