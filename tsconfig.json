@@ -1,5 +1,5 @@
 {
-    "extends": "@tsconfig/react-native/tsconfig.json",
+    "extends": "@react-native/typescript-config/tsconfig.json",
     "compilerOptions": {
         "allowJs": true,
         "allowSyntheticDefaultImports": true,
@@ -7,8 +7,6 @@
         "isolatedModules": true,
         "jsx": "react-native",
         "lib": ["es2017"],
-        "module": "commonjs",
-        "moduleResolution": "node",
         "noEmit": true,
         "resolveJsonModule": true,
         "skipLibCheck": true,
