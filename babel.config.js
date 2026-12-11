@@ -1,5 +1,5 @@
 module.exports = {
-    presets: ["module:metro-react-native-babel-preset"],
+    presets: ["module:@react-native/babel-preset"],
     plugins: [
         // Buttercup core 7.11's web bundle uses class private methods
         ["@babel/plugin-transform-class-properties", { loose: true }],
