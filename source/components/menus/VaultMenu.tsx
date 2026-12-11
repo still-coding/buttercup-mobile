@@ -1,5 +1,5 @@
 import React, { Fragment, useCallback, useContext, useState } from "react";
-import { Image, SafeAreaView, StyleSheet } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { VaultSourceID, VaultSourceStatus } from "buttercup";
 import { Button, Layout, Text, ViewPager } from "@ui-kitten/components";
 import Dots from "react-native-dots-pagination";
@@ -192,7 +192,7 @@ export function VaultMenu(props: VaultMenuProps) {
         [biometricsEnabled, handleUnlockPromptComplete, onVaultOpen, vaultTargetHasBiometrics]
     );
     return (
-        <SafeAreaView style={styles.outerContainer}>
+        <View style={styles.outerContainer}>
             {vaults.length > 0 && (
                 <Layout level="2" style={styles.vaultContainer}>
                     <ViewPager selectedIndex={selectedIndex} onSelect={handlePageSelect}>
@@ -248,6 +248,6 @@ export function VaultMenu(props: VaultMenuProps) {
                 title="Vault Unavailable"
                 visible={!!offlineVaultTarget}
             />
-        </SafeAreaView>
+        </View>
     );
 }

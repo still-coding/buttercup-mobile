@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
     Divider,
     Icon,
@@ -147,7 +147,7 @@ export function VaultManagementScreen({ navigation }) {
     const BackAction = () => <TopNavigationAction icon={BackIcon} onPress={navigateBack} />;
     return (
         <>
-            <SafeAreaView style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}>
                 <TopNavigation title="Vaults" alignment="center" accessoryLeft={BackAction} />
                 <Divider />
                 {(preparedContents.length > 0 && (
@@ -164,7 +164,7 @@ export function VaultManagementScreen({ navigation }) {
                         />
                     </Layout>
                 )}
-            </SafeAreaView>
+            </View>
             <ItemsPrompt
                 items={VAULT_OPTIONS}
                 onCancel={() => setSelectedVaultID(null)}

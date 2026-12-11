@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { SafeAreaView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Icon, Input, Layout } from "@ui-kitten/components";
 
 export interface SearchBarProps {

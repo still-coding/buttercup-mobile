@@ -1,5 +1,5 @@
 import React from "react";
-import { SafeAreaView } from "react-native";
+import { View } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { BottomNavigation, BottomNavigationTab, Divider, Icon } from "@ui-kitten/components";
 import { AllCodesScreen } from "../screens/AllCodesScreen";
@@ -40,8 +40,8 @@ function TabNavigator() {
 
 export function HomeNavigator() {
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TabNavigator />
-        </SafeAreaView>
+        </View>
     );
 }

@@ -6,7 +6,7 @@ import {
     TextDatasource,
     registerDatasource
 } from "buttercup";
-import { readFile, writeFile } from "react-native-fs";
+import { readFile, writeFile } from "@dr.pogodin/react-native-fs";
 import path from "path-browserify";
 import { LocalFileSystemInterface } from "./LocalFileInterface";
 import { DatasourceConfigurationMobileLocalFile } from "../../types";

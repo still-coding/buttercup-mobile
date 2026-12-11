@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
     Divider,
     Icon,
@@ -140,7 +140,7 @@ export function AddVaultScreen({ navigation }) {
             });
     }, [chosenVaultPath, datasourceConfig, vaultPassword, vaultType]);
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TopNavigation title="Add Vault" alignment="center" accessoryLeft={BackAction} />
             <Divider />
             <Layout
@@ -225,6 +225,6 @@ export function AddVaultScreen({ navigation }) {
                     </ProgressStep>
                 </ProgressSteps>
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

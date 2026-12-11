@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useMemo } from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { copySecret } from "../../library/clipboard";
 import { Layout, List } from "@ui-kitten/components";
 import { HomeTopBar } from "../menus/HomeTopBar";
@@ -59,7 +59,7 @@ export function AllCodesScreen({ navigation }) {
         [otpCount]
     );
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <HomeTopBar navigation={navigation} />
             <Layout style={{ flex: 1 }}>
                 <ErrorBoundary>
@@ -82,6 +82,6 @@ export function AllCodesScreen({ navigation }) {
                     )}
                 </ErrorBoundary>
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

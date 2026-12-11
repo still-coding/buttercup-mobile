@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useState } from "react";
-import { SafeAreaView } from "react-native";
+import { View } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import {
     BottomNavigation,
@@ -99,7 +99,7 @@ export function VaultNavigator({ navigation }) {
     };
     const BackAction = () => <TopNavigationAction icon={BackIcon} onPress={navigateBack} />;
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TopNavigation
                 title={focusedTabTitle}
                 alignment="center"
@@ -126,6 +126,6 @@ export function VaultNavigator({ navigation }) {
                 submitText="Create"
                 visible={promptGroupCreate}
             />
-        </SafeAreaView>
+        </View>
     );
 }

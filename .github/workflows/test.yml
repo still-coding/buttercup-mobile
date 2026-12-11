@@ -22,9 +22,9 @@ jobs:
             - name: Install Node dependencies
               run: npm ci
             - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
-            - name: Java unit tests (incl. Argon2id known answers)
-              run: cd android && ./gradlew :app:testDebugUnitTest
-            - name: Build APK
+            # Caches Gradle and its dependencies; only master runs write the cache
+            - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+            - name: Java unit tests (incl. Argon2id known answers) and APK build
               env:
                   KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
                   BCUP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -40,7 +40,7 @@ jobs:
                   else
                       echo "::warning::No release key: APK is signed with the public debug key (testing only)"
                   fi
-                  cd android && ./gradlew :app:assembleRelease
+                  cd android && ./gradlew :app:testDebugUnitTest :app:assembleRelease
             - name: Show APK signer
               run: |
                   APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)

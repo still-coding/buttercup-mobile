@@ -1,8 +1,7 @@
 import React from "react";
-import { SafeAreaView } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
+import { ThemedSafeArea } from "../layout/ThemedSafeArea";
 import { createStackNavigator } from "@react-navigation/stack";
-import { withStyles } from "@ui-kitten/components";
 import { useSingleState } from "react-obstate";
 import { OTPProvider } from "../../contexts/otp";
 import { HomeNavigator } from "./HomeNavigator";
@@ -51,29 +50,19 @@ const RootNavigator = () => (
     </Navigator>
 );
 
-const _ThemedSafeAreaView = ({ eva }) => (
-    <SafeAreaView
-        style={{
-            flex: 0,
-            backgroundColor: eva.theme["background-basic-color-1"]
-        }}
-    />
-);
-const ThemedSafeAreaView = withStyles(_ThemedSafeAreaView);
-
 export function AppNavigator({ eva }) {
     const [currentSource] = useSingleState(VAULT, "currentSource");
     const sourceOTPItems = useSourceOTPItems(currentSource);
     const allOTPs = useAllOTPItems();
     return (
         <NavigationContainer ref={rootNavigationRef}>
-            <ThemedSafeAreaView eva={eva} />
-            <ErrorBoundary>
-                <OTPProvider allOTPItems={allOTPs} currentSourceOTPItems={sourceOTPItems}>
-                    <RootNavigator />
-                </OTPProvider>
-            </ErrorBoundary>
-            <ThemedSafeAreaView eva={eva} />
+            <ThemedSafeArea>
+                <ErrorBoundary>
+                    <OTPProvider allOTPItems={allOTPs} currentSourceOTPItems={sourceOTPItems}>
+                        <RootNavigator />
+                    </OTPProvider>
+                </ErrorBoundary>
+            </ThemedSafeArea>
         </NavigationContainer>
     );
 }

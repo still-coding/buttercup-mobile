@@ -11,7 +11,7 @@ import {
     readFile,
     unlink,
     writeFile
-} from "react-native-fs";
+} from "@dr.pogodin/react-native-fs";
 import path from "path-browserify";
 
 export class LocalFileSystemInterface extends FileSystemInterface {

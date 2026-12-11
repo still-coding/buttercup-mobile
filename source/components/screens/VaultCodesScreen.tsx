@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useMemo } from "react";
-import { SafeAreaView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { copySecret } from "../../library/clipboard";
 import { Layout, List, Text } from "@ui-kitten/components";
 import { EmptyState } from "../EmptyState";
@@ -62,7 +62,7 @@ export function VaultCodesScreen() {
         [otpCount]
     );
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <Layout style={{ flex: 1 }}>
                 <ErrorBoundary>
                     {currentSourceOTPCodes.length > 0 && (
@@ -84,6 +84,6 @@ export function VaultCodesScreen() {
                     )}
                 </ErrorBoundary>
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

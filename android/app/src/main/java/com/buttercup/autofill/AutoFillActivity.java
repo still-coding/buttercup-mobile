@@ -6,61 +6,15 @@ import android.view.WindowManager;
 import android.util.Log;
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
-import com.facebook.react.ReactNativeHost;
-import com.facebook.react.ReactPackage;
-import com.facebook.react.bridge.JSIModulePackage;
-import com.facebook.react.shell.MainReactPackage;
-import com.facebook.react.PackageList;
-import com.facebook.soloader.SoLoader;
-
-import java.util.Arrays;
-import java.util.List;
-
-import com.buttercup.BuildConfig;
-import com.buttercup.CryptoPackage;
+import com.facebook.react.defaults.DefaultReactActivityDelegate;
 
 public class AutoFillActivity extends ReactActivity {
     private static final String TAG = "AutoFillActivity";
-    private ReactNativeHost mReactNativeHost;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
-        SoLoader.init(this, false);
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        mReactNativeHost = null;
-    }
-
-    private ReactNativeHost getAutoFillReactNativeHost() {
-        if (mReactNativeHost == null) {
-            mReactNativeHost = new ReactNativeHost(getApplication()) {
-                @Override
-                public boolean getUseDeveloperSupport() {
-                    return BuildConfig.DEBUG;
-                }
-
-                @Override
-                protected List<ReactPackage> getPackages() {
-                    @SuppressWarnings("UnnecessaryLocalVariable")
-                    List<ReactPackage> packages = new PackageList(this).getPackages();
-                    packages.add(new CryptoPackage());
-                    packages.add(new AutoFillPackage());
-                    return packages;
-                }
-
-                @Override
-                protected String getJSMainModuleName() {
-                    return "index";
-                }
-            };
-        }
-
-        return mReactNativeHost;
     }
 
     /**
@@ -74,10 +28,11 @@ public class AutoFillActivity extends ReactActivity {
 
     @Override
     protected ReactActivityDelegate createReactActivityDelegate() {
-        // We need to override the Bridge Delegate so we can inject PROPs into the react
-        // app
+        // The New Architecture runs one React instance for the whole app (the
+        // application's ReactHost), so autofill is a second surface of it. The
+        // launch options below tell the root component to render AutofillApp.
         Log.d(TAG, "createReactActivityDelegate");
-        return new ReactActivityDelegate(this, getMainComponentName()) {
+        return new DefaultReactActivityDelegate(this, getMainComponentName()) {
             @Override
             protected Bundle getLaunchOptions() {
                 Log.d(TAG, "getLaunchOptions");
@@ -88,12 +43,6 @@ public class AutoFillActivity extends ReactActivity {
                 bundle.putBoolean("isContextAutoFill", true);
                 bundle.putStringArray("serviceIdentifiers", serviceIdentifiers);
                 return bundle;
-            }
-
-            @Override
-            protected ReactNativeHost getReactNativeHost() {
-                Log.d(TAG, "getReactNativeHost");
-                return getAutoFillReactNativeHost();
             }
         };
     }

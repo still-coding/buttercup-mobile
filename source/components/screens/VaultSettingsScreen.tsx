@@ -1,12 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import {
-    PermissionsAndroid,
-    Platform,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    View
-} from "react-native";
+import { PermissionsAndroid, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { Card, IndexPath, Layout, Select, SelectItem, Text, Toggle } from "@ui-kitten/components";
 import { useSingleState } from "react-obstate";
 import ms from "ms";
@@ -258,7 +251,7 @@ export function VaultSettingsScreen() {
     // ** Render
     // **
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <Layout style={{ flex: 1 }} level="2">
                 <ScrollView>
                     <Card
@@ -382,6 +375,6 @@ export function VaultSettingsScreen() {
                 submitText="Verify"
                 visible={verifyingBiometricsPassword}
             />
-        </SafeAreaView>
+        </View>
     );
 }

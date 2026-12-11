@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Icon, Input, Layout, List, ListItem, Text } from "@ui-kitten/components";
 import { VAULT_TYPES } from "../../../library/buttercup";
 import { VaultChooserItem } from "../../../types";
@@ -75,7 +75,7 @@ export function AddVaultConfirmation(props: AddVaultConfirmationProps) {
     );
     return (
         <>
-            <SafeAreaView style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}>
                 <List
                     style={styles.listContainer}
                     contentContainerStyle={styles.contentContainer}
@@ -96,7 +96,7 @@ export function AddVaultConfirmation(props: AddVaultConfirmationProps) {
                         value={password}
                     />
                 </Layout>
-            </SafeAreaView>
+            </View>
         </>
     );
 }

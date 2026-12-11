@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Platform, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSingleState } from "react-obstate";
 import { copySecret } from "../../library/clipboard";
 import Slider from "@react-native-community/slider";
@@ -164,7 +164,7 @@ export function PasswordGeneratorScreen({ navigation }) {
     }, [generatePassword]);
     const BackAction = () => <TopNavigationAction icon={CloseIcon} onPress={navigateBack} />;
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TopNavigation title="Generator" alignment="center" accessoryRight={BackAction} />
             <Divider />
             <Layout level="2" style={styles.container}>
@@ -265,6 +265,6 @@ export function PasswordGeneratorScreen({ navigation }) {
                     </View>
                 </ScrollView>
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

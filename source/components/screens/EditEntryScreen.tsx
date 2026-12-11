@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Platform, SafeAreaView, ScrollView, StyleSheet } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import {
     FIELD_VALUE_TYPES,
     EntryID,
@@ -352,7 +352,7 @@ export function EditEntryScreen({ navigation, route }) {
         <TopNavigationAction disabled={!changed} icon={SaveIcon} onPress={handleSave} />
     );
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TopNavigation
                 title={title}
                 alignment="center"
@@ -508,6 +508,6 @@ export function EditEntryScreen({ navigation, route }) {
                 prompt="New field name"
                 visible={promptingNewField}
             />
-        </SafeAreaView>
+        </View>
     );
 }

@@ -2,10 +2,8 @@ package com.buttercup;
 
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactActivityDelegate;
 
-import com.rnfs.RNFSPackage;
 import android.os.Bundle;
 import android.view.WindowManager;
 
@@ -30,17 +28,10 @@ public class MainActivity extends ReactActivity {
     }
 
     /**
-     * Returns the instance of the {@link ReactActivityDelegate}. Here we use a util class {@link
-     * DefaultReactActivityDelegate} which allows you to easily enable Fabric and Concurrent React
-     * (aka React 18) with two boolean flags.
+     * Returns the instance of the {@link ReactActivityDelegate}.
      */
     @Override
     protected ReactActivityDelegate createReactActivityDelegate() {
-        return new DefaultReactActivityDelegate(
-            this,
-            getMainComponentName(),
-            // If you opted-in for the New Architecture, we enable the Fabric Renderer.
-            DefaultNewArchitectureEntryPoint.getFabricEnabled()
-        );
+        return new DefaultReactActivityDelegate(this, getMainComponentName());
     }
 }
