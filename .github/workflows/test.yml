@@ -39,7 +39,7 @@ jobs:
     # protected "release" environment, and runs no project code: no checkout,
     # no npm, no Gradle, only the Android SDK's zipalign and apksigner.
     sign:
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/pq/security-review-fixes' || startsWith(github.ref, 'refs/tags/v'))
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
         needs: android
         runs-on: ubuntu-latest
         environment: release
