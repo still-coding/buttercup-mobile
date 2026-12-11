@@ -16,7 +16,7 @@ jest.mock("react-native-encrypted-storage", () => {
         clear: jest.fn(async () => store.clear())
     };
 });
-jest.mock("react-native-fs", () => ({
+jest.mock("@dr.pogodin/react-native-fs", () => ({
     DocumentDirectoryPath: "/documents",
     readFile: jest.fn(async () => ""),
     writeFile: jest.fn(async () => undefined),

@@ -1,5 +1,5 @@
 import React, { Fragment, useCallback, useContext, useMemo, useState } from "react";
-import { SafeAreaView } from "react-native";
+import { View } from "react-native";
 import { Divider, Icon, Layout, TopNavigation, TopNavigationAction } from "@ui-kitten/components";
 import { useSingleState } from "react-obstate";
 import { EntryType, ENTRY_TYPES, GroupID } from "buttercup";
@@ -88,7 +88,7 @@ export function VaultContentsScreen({ navigation, route }) {
     };
     const BackAction = () => <TopNavigationAction icon={BackIcon} onPress={navigateBack} />;
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             {groupID && (
                 <Fragment>
                     <TopNavigation
@@ -139,6 +139,6 @@ export function VaultContentsScreen({ navigation, route }) {
                 onSelect={(item: PromptItem) => handleNewEntryCreate(item.slug as EntryType)}
                 visible={promptNewEntryType}
             />
-        </SafeAreaView>
+        </View>
     );
 }

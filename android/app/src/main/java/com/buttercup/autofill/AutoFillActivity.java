@@ -6,7 +6,6 @@ import android.view.WindowManager;
 import android.util.Log;
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactActivityDelegate;
 
 public class AutoFillActivity extends ReactActivity {
@@ -33,11 +32,7 @@ public class AutoFillActivity extends ReactActivity {
         // application's ReactHost), so autofill is a second surface of it. The
         // launch options below tell the root component to render AutofillApp.
         Log.d(TAG, "createReactActivityDelegate");
-        return new DefaultReactActivityDelegate(
-            this,
-            getMainComponentName(),
-            DefaultNewArchitectureEntryPoint.getFabricEnabled()
-        ) {
+        return new DefaultReactActivityDelegate(this, getMainComponentName()) {
             @Override
             protected Bundle getLaunchOptions() {
                 Log.d(TAG, "getLaunchOptions");

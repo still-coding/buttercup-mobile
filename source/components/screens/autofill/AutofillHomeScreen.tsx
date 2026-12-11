@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
     Avatar,
     Divider,
@@ -78,7 +78,7 @@ export function AutofillHomeScreen({ navigation }) {
     }, [unlockedVaults]);
     const CancelAction = () => <TopNavigationAction icon={CancelIcon} onPress={cancelAutoFill} />;
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TopNavigation
                 title={props => (
                     <Layout style={styles.header}>
@@ -100,6 +100,6 @@ export function AutofillHomeScreen({ navigation }) {
                     vaultsOverride={vaults}
                 />
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

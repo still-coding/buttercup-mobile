@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Layout, Spinner } from "@ui-kitten/components";
 import { useSingleState } from "react-obstate";
 import { VaultContentsList } from "./vault-contents/VaultContentsList";
@@ -54,7 +54,7 @@ export function SearchScreen({ navigation }) {
             });
     }, [searchTerm, currentSearchTerm, searching, currentSource]);
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <SearchBar onTermChange={setNextTerm} onTermUpdate={setSearchTerm} />
             {currentSearchTerm !== nextTerm && (
                 <Layout level="2" style={styles.spinnerContainer}>
@@ -64,6 +64,6 @@ export function SearchScreen({ navigation }) {
             <Layout style={{ flex: 1 }}>
                 <VaultContentsList contents={results} navigation={navigation} type="search" />
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

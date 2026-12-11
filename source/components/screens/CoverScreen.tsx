@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { AppStateStatus, Image, SafeAreaView, StyleSheet } from "react-native";
+import { AppStateStatus, Image, StyleSheet, View } from "react-native";
 import { Layout } from "@ui-kitten/components";
 import { useAppStateDebouncedCallback } from "../../hooks/app";
 import BCUP_LOGO from "../../../resources/images/bcup-256.png";
@@ -29,10 +29,10 @@ export function CoverScreen({ navigation }) {
     );
     useAppStateDebouncedCallback(handleAppState);
     return (
-        <SafeAreaView>
+        <View>
             <Layout style={styles.container}>
                 <Image source={BCUP_LOGO} style={styles.image} />
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

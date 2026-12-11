@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from "react";
 import { AppStateStatus } from "react-native";
 import { gestureHandlerRootHOC } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useSingleState } from "react-obstate";
 import { StandardApp } from "./StandardApp";
 import { AutofillApp } from "./AutofillApp";
@@ -33,11 +34,16 @@ function _App(props: AppProps = {}) {
     );
     useAppStateDebouncedCallback(handleCoverScreen);
     return (
-        <VaultProvider sourceID={currentSource}>
-            <AutofillProvider autofillURLs={props.serviceIdentifiers || []} isAutofill={isAutofill}>
-                {(isAutofill && <AutofillApp />) || <StandardApp />}
-            </AutofillProvider>
-        </VaultProvider>
+        <SafeAreaProvider>
+            <VaultProvider sourceID={currentSource}>
+                <AutofillProvider
+                    autofillURLs={props.serviceIdentifiers || []}
+                    isAutofill={isAutofill}
+                >
+                    {(isAutofill && <AutofillApp />) || <StandardApp />}
+                </AutofillProvider>
+            </VaultProvider>
+        </SafeAreaProvider>
     );
 }
 

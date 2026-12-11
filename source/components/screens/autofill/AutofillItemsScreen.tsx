@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
     Icon,
     Layout,
@@ -135,7 +135,7 @@ export function AutofillItemsScreen({ navigation }) {
     const BackAction = () => <TopNavigationAction icon={BackIcon} onPress={navigateBack} />;
     const CancelAction = () => <TopNavigationAction icon={CancelIcon} onPress={cancelAutoFill} />;
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TopNavigation
                 title="Logins"
                 alignment="center"
@@ -156,6 +156,6 @@ export function AutofillItemsScreen({ navigation }) {
                     renderItem={renderWrapper}
                 />
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

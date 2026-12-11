@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import {
     EntryID,
     EntryPropertyType,
@@ -228,7 +228,7 @@ export function EntryDetailsScreen({ navigation, route }) {
         [entryID, groupID, entryMenuVisible]
     );
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TopNavigation
                 title={title}
                 alignment="center"
@@ -295,6 +295,6 @@ export function EntryDetailsScreen({ navigation, route }) {
                 title="Delete Entry"
                 visible={showDeletePrompt}
             />
-        </SafeAreaView>
+        </View>
     );
 }

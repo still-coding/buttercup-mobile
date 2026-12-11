@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { SafeAreaView } from "react-native";
+import { View } from "react-native";
 import { Layout } from "@ui-kitten/components";
 import { useNavigationState } from "@react-navigation/native";
 import { VaultSourceID } from "buttercup";
@@ -26,13 +26,13 @@ export function HomeScreen({ navigation }) {
         setCurrentNavIndex(currentNav);
     }, [currentNav, currentNavIndex]);
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <HomeTopBar leftMenu="vaults" navigation={navigation} />
             <Layout style={{ flex: 1 }}>
                 <ErrorBoundary>
                     <VaultMenu navigation={navigation} onVaultOpen={handleVaultOpen} />
                 </ErrorBoundary>
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }

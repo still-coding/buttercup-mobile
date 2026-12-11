@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { SafeAreaView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
     Button,
     Icon,
@@ -216,7 +216,7 @@ export function VaultChooser(props: VaultChooserProps) {
             });
     }, [currentPath, fsInterface, parentPaths]);
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             {(items.length === 0 && currentPath === null && (
                 <View style={themeStyles.noItemsView}>
                     <Text style={themeStyles.noItemsText}>No files here</Text>
@@ -261,6 +261,6 @@ export function VaultChooser(props: VaultChooserProps) {
                 submitText="Create Folder"
                 visible={promptNewFolder}
             />
-        </SafeAreaView>
+        </View>
     );
 }

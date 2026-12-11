@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { Linking, Platform, SafeAreaView, View } from "react-native";
+import { Linking, Platform, View } from "react-native";
 import {
     Avatar,
     Button,
@@ -69,7 +69,7 @@ export function AboutScreen({ navigation }) {
     }, []);
     const styles = useStyleSheet(themedStyles);
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <TopNavigation title="About" alignment="center" accessoryLeft={BackAction} />
             <Divider />
             <Layout level="2" style={styles.container}>
@@ -110,6 +110,6 @@ export function AboutScreen({ navigation }) {
                     </Text>
                 </Card>
             </Layout>
-        </SafeAreaView>
+        </View>
     );
 }
