@@ -1,6 +1,6 @@
 package com.buttercup;
 
-import org.spongycastle.util.encoders.Base64;
+import org.bouncycastle.util.encoders.Base64;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

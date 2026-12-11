@@ -154,9 +154,9 @@ dependencies {
         implementation jscFlavor
     }
 
-    implementation "com.madgag.spongycastle:prov:1.56.0.0"
-    // Argon2id for iocane/3 (format C) vaults
-    implementation "org.bouncycastle:bcprov-jdk15to18:1.80"
+    // Argon2id (format C vaults), PBKDF2 and Base64. No JCE provider is
+    // registered: AES, HMAC and the Keystore come from Android's own providers
+    implementation "org.bouncycastle:bcprov-jdk15to18:1.87"
     // Fingerprint unlock with a Keystore CryptoObject (audit 2026-12-08, finding 8)
     implementation "androidx.biometric:biometric:1.1.0"
     implementation "com.facebook.react:react-native:+"
