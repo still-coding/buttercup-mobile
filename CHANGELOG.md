@@ -2,6 +2,17 @@
 
 ButtercuPQ is a post-quantum hardened, maintained fork of Buttercup Mobile. Fork releases (2.7.0-pq and later) are described on the [releases page](https://github.com/still-coding/buttercupq-mobile/releases); entries below v2.10.0-pq are the original Buttercup history.
 
+## v2.11.0-pq
+_2026-12-11_
+
+ * **React Native 0.89** (from 0.72): New Architecture, React 19, Android 15+ edge-to-edge (content stays clear of the status bar, navigation bar and keyboard), target Android SDK 37 (minimum Android 7.0). Every native library updated; react-native-fs replaced by its maintained fork.
+ * **Crypto library**: BouncyCastle 1.87 from Maven (SpongyCastle 1.56 removed). Vault formats unchanged.
+ * **Autofill** (security review 2026-12-11):
+   * A site is matched only for known browsers installed from Play, F-Droid or the Galaxy Store (or with the phone); any other app gets no automatic match, and the logins screen shows which app asks. In a browser only the fields of the page's site are filled, not frames from other sites.
+   * Decrypted logins are dropped as soon as autofill closes or a vault locks; using autofill no longer keeps the app's vaults unlocked or changes its selected vault.
+ * **Secure storage**: app secrets move to an Android Keystore AES-256-GCM store (from the unmaintained react-native-encrypted-storage) on first use; the archived Facebook Conceal library is gone.
+ * **Build**: every Maven artifact checked against pinned hashes or signatures; release signing runs apart from the build; APK for phones only (arm64-v8a, armeabi-v7a).
+
 ## v2.10.0-pq
 _2026-12-09_
 
