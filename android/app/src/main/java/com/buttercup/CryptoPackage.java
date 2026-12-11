@@ -23,6 +23,7 @@ public class CryptoPackage implements ReactPackage {
         modules.add(new CryptoBridge(reactContext));
         modules.add(new BCBiometrics(reactContext));
         modules.add(new BCClipboard(reactContext));
+        modules.add(new BCSecureStore(reactContext));
         return modules;
     }
 
