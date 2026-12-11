@@ -84,8 +84,8 @@ android {
         applicationIdSuffix ".pq"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 146
-        versionName "2.11.0-pq"
+        versionCode 147
+        versionName "2.11.1-pq"
         // Package only the ABIs we build for (prebuilt React Native/Hermes libraries ship all four)
         ndk {
             abiFilters(*project.property("reactNativeArchitectures").split(","))

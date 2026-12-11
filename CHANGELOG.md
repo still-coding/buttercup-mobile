@@ -2,6 +2,11 @@
 
 ButtercuPQ is a post-quantum hardened, maintained fork of Buttercup Mobile. Fork releases (2.7.0-pq and later) are described on the [releases page](https://github.com/still-coding/buttercupq-mobile/releases); entries below v2.10.0-pq are the original Buttercup history.
 
+## v2.11.1-pq
+_2026-12-11_
+
+ * Core library 9.0.2 (`@still-coding/buttercupq`): React Native picks its web build by itself, so the app's bundler workaround is gone. No change in behaviour. Includes everything listed for 2.11.0-pq, which was not released on its own.
+
 ## v2.11.0-pq
 _2026-12-11_
 
